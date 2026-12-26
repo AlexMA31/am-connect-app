@@ -138,7 +138,7 @@ body.noCars #mapEmpty{display:block!important}
 <button onclick="claimWatch()">Leagă ceasul</button><p class="muted small" id="watchMsg"></p></div>
 <div class="card"><h2>Licență</h2><p id="licenseInfo" class="muted">Se verifică…</p></div>
 <div class="card" style="border:1px solid rgba(229,57,53,.55)!important"><button style="background:rgba(229,57,53,.92)!important;color:#fff!important" onclick="logout()">Deconectare</button>
-<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v21.4 web · (Standard)</p></div></section>
+<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v21.5 web · (Standard)</p></div></section>
 <section id="admin" class="page"><h1>Administrare</h1><div class="card"><h2>Debug</h2><button class="alt" onclick="show('debug',null)">Debug bază de date + Simulator ESP</button><pre id="debugBox" style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:rgba(0,0,0,.06);border-radius:14px;padding:10px;margin-top:14px">debug: aștept verificare…</pre></div>
 </section>
 </main>
@@ -217,7 +217,7 @@ async function premiumCmd(x){let u=user();
  let r=await http('POST',c.url+'/rest/v1/rpc/request_command',
   JSON.stringify({p_vehicle:car().id,p_command:map[x]||x}),'application/json',sbHeaders(c,t));
  if(r.code<300){let cmdId=JSON.parse(r.text);showToast('Comandă trimisă, aștept răspunsul mașinii…');
-  let done=false;let progTimer=setTimeout(()=>{try{Android.notifyProgress('AM Connect','Se execută: '+x+' — aștept răspunsul mașinii…');}catch(e){}},2500);
+  let done=false;let progTimer=setTimeout(()=>{try{Android.notifyProgress(car().model,'Se execută: '+x+' — aștept răspunsul mașinii…');}catch(e){}},2500);
   for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,1500));
    let cr=await http('GET',c.url+'/rest/v1/commands?select=status&id=eq.'+cmdId,'',null,sbHeaders(c,t));
    let cj=JSON.parse(cr.text||'[]');
@@ -226,7 +226,7 @@ async function premiumCmd(x){let u=user();
   clearTimeout(progTimer);try{Android.cancelProgress();}catch(e){}await fetchModuleData(false);
   showToast(done?'Mașina a confirmat: '+x:'Mașina nu a răspuns încă. Starea se actualizează la următorul mesaj.');}
  else{let m='';try{m=JSON.parse(r.text).message||r.text;}catch(e){m=r.text;}showToast('Refuzat de server: '+m);loadLog('request_command '+r.code+' '+r.text);}}
-async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v21.4 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
+async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v21.5 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
 
 async function authToken(){let c=cloud(),t=localStorage.getItem('sbToken');
  let test=await http('GET',c.url+'/rest/v1/vehicles?select=id&limit=1','',null,sbHeaders(c,t));
@@ -376,7 +376,7 @@ async function registerPushToken(tok){
 window.onPushToken=function(tok){registerPushToken(tok);};
 
 
-// --- Validare email deep link (v21.4) ---
+// --- Validare email deep link (v21.5) ---
 function authHashParams(s){let p={};(s||'').replace(/^#/, '').split('&').forEach(kv=>{let i=kv.indexOf('=');if(i>0)p[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1));});return p;}
 function showAuthSuccess(msg,buttons){let d=document.getElementById('authSuccess');if(!d){d=document.createElement('div');d.id='authSuccess';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,10,20,.72);backdrop-filter:blur(8px)';document.body.appendChild(d);}
  d.innerHTML='<div style="max-width:340px;margin:20px;padding:28px;border-radius:24px;background:rgba(20,30,50,.92);color:#fff;text-align:center;border:1px solid rgba(255,255,255,.18)"><div style="font-size:44px">✅</div><h2 style="margin:10px 0">Cont validat cu succes</h2><p style="opacity:.85">'+msg+'</p><div id="authSuccessBtns" style="display:flex;flex-direction:column;gap:10px;margin-top:18px"></div></div>';
