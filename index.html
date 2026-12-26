@@ -136,7 +136,7 @@ body.noCars #mapEmpty{display:block!important}
 <button onclick="claimWatch()">Leagă ceasul</button><p class="muted small" id="watchMsg"></p></div>
 <div class="card"><h2>Licență</h2><p id="licenseInfo" class="muted">Se verifică…</p></div>
 <div class="card" style="border:1px solid rgba(229,57,53,.55)!important"><button style="background:rgba(229,57,53,.92)!important;color:#fff!important" onclick="logout()">Deconectare</button>
-<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v21.2 web · (Standard)</p></div></section>
+<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v21.3 web · (Standard)</p></div></section>
 <section id="admin" class="page"><h1>Administrare</h1><div class="card"><h2>Debug</h2><button class="alt" onclick="show('debug',null)">Debug bază de date + Simulator ESP</button><pre id="debugBox" style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:rgba(0,0,0,.06);border-radius:14px;padding:10px;margin-top:14px">debug: aștept verificare…</pre></div>
 </section>
 </main>
@@ -223,7 +223,7 @@ async function premiumCmd(x){let u=user();
   clearTimeout(progTimer);try{Android.cancelProgress();}catch(e){}await fetchModuleData(false);
   showToast(done?'Mașina a confirmat: '+x:'Mașina nu a răspuns încă. Starea se actualizează la următorul mesaj.');}
  else{let m='';try{m=JSON.parse(r.text).message||r.text;}catch(e){m=r.text;}showToast('Refuzat de server: '+m);loadLog('request_command '+r.code+' '+r.text);}}
-async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v21.2 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
+async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v21.3 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
 
 async function authToken(){let c=cloud(),t=localStorage.getItem('sbToken');
  let test=await http('GET',c.url+'/rest/v1/vehicles?select=id&limit=1','',null,sbHeaders(c,t));
@@ -371,6 +371,31 @@ async function registerPushToken(tok){
  }catch(e){loadLog('push_tokens eroare: '+e.message);}
 }
 window.onPushToken=function(tok){registerPushToken(tok);};
+
+
+// --- Validare email deep link (v21.3) ---
+function authHashParams(s){let p={};(s||'').replace(/^#/, '').split('&').forEach(kv=>{let i=kv.indexOf('=');if(i>0)p[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1));});return p;}
+function showAuthSuccess(msg,buttons){let d=document.getElementById('authSuccess');if(!d){d=document.createElement('div');d.id='authSuccess';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,10,20,.72);backdrop-filter:blur(8px)';document.body.appendChild(d);}
+ d.innerHTML='<div style="max-width:340px;margin:20px;padding:28px;border-radius:24px;background:rgba(20,30,50,.92);color:#fff;text-align:center;border:1px solid rgba(255,255,255,.18)"><div style="font-size:44px">✅</div><h2 style="margin:10px 0">Cont validat cu succes</h2><p style="opacity:.85">'+msg+'</p><div id="authSuccessBtns" style="display:flex;flex-direction:column;gap:10px;margin-top:18px"></div></div>';
+ let box=d.querySelector('#authSuccessBtns');(buttons||[]).forEach(b=>{let btn=document.createElement('button');btn.textContent=b[0];btn.style.cssText='padding:13px;border-radius:14px;border:0;font-size:16px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff';btn.onclick=b[1];box.appendChild(btn);});}
+function hideAuthSuccess(){let d=document.getElementById('authSuccess');if(d)d.remove();}
+async function applyAuthTokens(p){if(!p.access_token)return false;localStorage.setItem('sbToken',p.access_token);if(p.refresh_token)localStorage.setItem('sbRefresh',p.refresh_token);
+ try{let c=cloud();let r=await http('GET',c.url+'/auth/v1/user','',null,sbHeaders(c,p.access_token));let u=JSON.parse(r.text||'{}');
+ if(u.email){let e=u.email.toLowerCase();if(!db.users[e])db.users[e]={email:e,cars:[],selected:null};db.session=e;persist();let em=$('email');if(em)em.value=e;return true;}}catch(e){}
+ return false;}
+async function onAuthDeepLink(url){try{let h=(url||'').split('#')[1]||'';let p=authHashParams(h);
+ if(p.error||p.error_description){showAuthSuccess('Linkul de validare a expirat sau a fost deja folosit. Cere un email nou.',[['OK',hideAuthSuccess]]);return;}
+ let ok=await applyAuthTokens(p);
+ showAuthSuccess(ok?'Bine ai venit în AM Connect!':'Contul e validat. Autentifică-te pentru a continua.',[['Continuă',()=>{hideAuthSuccess();if(ok)enter();}]]);
+ if(ok)setTimeout(()=>{hideAuthSuccess();enter();},2500);}catch(e){}}
+async function handleWebAuthLanding(){if(window.Android)return;let h=location.hash||'';if(h.indexOf('access_token')<0&&h.indexOf('error')<0)return;
+ let p=authHashParams(h);history.replaceState(null,'',location.pathname+location.search);
+ if(p.error||p.error_description){showAuthSuccess('Linkul de validare a expirat sau a fost deja folosit. Cere un email nou.',[['OK',hideAuthSuccess]]);return;}
+ let ok=await applyAuthTokens(p);let isAndroid=/Android/i.test(navigator.userAgent);
+ let intentUrl='intent://auth#Intent;scheme=amconnect;package=ro.alexm.amconnect;S.auth_hash='+encodeURIComponent(h.replace(/^#/,''))+';end';
+ if(isAndroid){showAuthSuccess('Bine ai venit în AM Connect! Deschid aplicația…',[['Deschide aplicația',()=>{location.href=intentUrl;}],['Continuă în browser',()=>{hideAuthSuccess();if(ok)enter();}]]);
+  setTimeout(()=>{location.href=intentUrl;},600);}
+ else{showAuthSuccess(ok?'Bine ai venit în AM Connect!':'Contul e validat. Autentifică-te pentru a continua.',[['Continuă',()=>{hideAuthSuccess();if(ok)enter();}]]);}}
 
 async function enter(){let ov=document.getElementById('loading');let firstEnter=!localStorage.getItem('enteredOnce')&&location.search.indexOf('widgetRefresh')<0;if(firstEnter){ov.classList.remove('hidden');localStorage.setItem('enteredOnce','1');}let ll=document.getElementById('loadLog');if(ll)ll.textContent='';$('auth').classList.remove('active');$('nav').classList.remove('hidden');show('home',document.querySelectorAll('nav button')[0]);try{await Promise.all([checkAdmin(),checkPlan()]);}catch(e){}try{render();}catch(e){let d=document.getElementById('debugBox');if(d)d.textContent='EROARE render: '+e.message;}loadAccount();await syncCars();await checkModulePaired();await fetchModuleData();saveWidgetData();startRealtime();startLiveUpdates();setInterval(()=>{checkPlan();},5000);registerPushToken();fetchNotifications(false).then(()=>setInterval(()=>fetchNotifications(true),15000));ov.classList.add('hidden');}
 function logout(){db.session=null;persist();location.reload();}
@@ -667,4 +692,4 @@ function simDisconnect(){if(simTimer){clearInterval(simTimer);simTimer=null;$('s
 function dbgLive(t){let el=document.getElementById('debugLive');if(el){el.textContent+=new Date().toLocaleTimeString('ro-RO')+' '+t+'\n\n';} }
 setTheme(db.theme||'');if($('lang'))$('lang').value=LANG;translateDom();try{initMap();}catch(e){}Object.values(db.users||{}).forEach(u=>delete u.password);persist();if(db.session&&user())enter();
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
-</body></html>
+<script>window.addEventListener("load",function(){setTimeout(handleWebAuthLanding,300);});</script></body></html>
