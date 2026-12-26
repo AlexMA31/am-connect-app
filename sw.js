@@ -1,5 +1,5 @@
 // AM Connect PWA service worker: app shell cache, API network-only.
-const CACHE = 'am-connect-v21.0';
+const CACHE = 'am-connect-v21.2';
 const SHELL = ['./index.html', './manifest.webmanifest', 'https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/app/icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
