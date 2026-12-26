@@ -1,0 +1,637 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AM Connect</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AM Connect">
+<link rel="apple-touch-icon" href="https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/app/icons/icon-192.png">
+<link rel="icon" type="image/png" href="https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/app/icons/icon-192.png">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#eef1f5;--card:#ffffff;--card2:#eef1f5;--text:#11161d;--muted:#5d6b7c;--accent:#1c69d4;--border:#d7dee8}body.dark{--bg:#07090d;--card:#15181e;--card2:#0d1015;--text:#f5f7fa;--muted:#9aa7b8;--accent:#1c69d4;--border:#262d38}
+body.light{--bg:#eef1f5;--card:#fff;--card2:#f4f6f9;--text:#11161d;--muted:#5d6b7c;--accent:#1c69d4;--border:#d7dee8}
+body.blue{--bg:#061426;--card:#0d2138;--card2:#081a2e;--text:#f2f8ff;--muted:#9fc0e4;--accent:#2f9bff;--border:#1d3d5f}
+body.carbon{--bg:#0a0a0a;--card:#171717;--card2:#101010;--text:#fff;--muted:#aaa;--accent:#e10600;--border:#2c2c2c}
+body.green{--bg:#06120d;--card:#0e2119;--card2:#091812;--text:#f0fff7;--muted:#9fcbb4;--accent:#00b36b;--border:#1d3d2e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:780px;margin:auto;padding:16px 14px 96px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px;margin:12px 0}.muted{color:var(--muted);line-height:1.45}.small{font-size:13px}
+button{border:0;border-radius:99px;padding:14px;background:var(--accent);color:#fff;font-weight:700;width:100%;font-size:15px}button.alt{background:var(--card2);color:var(--text);border:1px solid var(--border)}button.danger{background:#8f1d26}
+input,select{width:100%;padding:13px;border-radius:14px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:16px;margin:5px 0 11px}label{color:var(--muted);font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:13px}.stat b{display:block;font-size:21px}.stat span{color:var(--muted);font-size:13px}
+.hero{position:relative;border-radius:0;overflow:hidden;min-height:390px;background:linear-gradient(180deg,#7aa7e8 0%,#cfe0f5 42%,#ffffff 78%);margin:-16px -14px 0;padding:18px}.allgood{font-size:64px;line-height:.92;font-weight:800;letter-spacing:-2px;color:#111}.garageLink{position:absolute;right:18px;top:18px;font-weight:700;letter-spacing:1px;color:#111;background:none;width:auto;padding:6px}#carPhoto{width:112%;margin:0 -6%;filter:drop-shadow(0 22px 18px rgba(0,0,0,.35))}#carPhoto svg{width:100%;height:205px;display:block}.hero:after{content:'';position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(180deg,transparent,var(--bg))}.heroText{position:relative;z-index:2;color:var(--text);margin-top:-8px}.heroText h1{margin:4px 0;font-size:28px}.pill{display:inline-block;padding:6px 10px;border-radius:99px;background:#0009;border:1px solid #fff4;font-size:13px}
+.remote{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.remote button{aspect-ratio:1;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:21px;padding:3px}.remote span{display:block;font-size:11px;color:var(--muted)}
+#map{height:330px;border-radius:18px;background:#162033;z-index:0}.page{display:none}.page.active{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:999}nav button{background:transparent;color:var(--muted);padding:9px 1px;font-size:12px}nav button.active{background:var(--card);color:var(--text)}
+.carItem{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:18px;margin:10px 0;background:var(--card2)}.carItem img{width:96px;height:58px;object-fit:contain;border-radius:12px;background:#202833;padding:4px}.carItem button{width:auto;margin-left:auto;padding:10px 14px}
+.cmd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.cmd button{width:auto;min-width:100px}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center}.logo{width:40px;height:40px;border-radius:50%;background:conic-gradient(#fff 0 25%,#111 0 50%,#fff 0 75%,#111 0);border:5px solid var(--accent)}
+body{background:linear-gradient(160deg,#8fc2ff,#eaf4ff 38%,#f7fbff 65%,#d9eaff);background-attachment:fixed}body:before,body:after{content:'';position:fixed;border-radius:50%;filter:blur(50px);opacity:.55;pointer-events:none;z-index:0}body:before{width:340px;height:340px;background:#4da3ff;left:-120px;top:120px}body:after{width:300px;height:300px;background:#9be7ff;right:-110px;bottom:80px}main,nav{position:relative;z-index:1}.card{background:rgba(255,255,255,.42)!important;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 45px rgba(31,84,140,.16),inset 0 1px 0 rgba(255,255,255,.9);border-radius:30px}body.dark .card{background:rgba(18,24,34,.48)!important;border-color:rgba(255,255,255,.18)}nav{left:12px;right:12px;bottom:12px;border-radius:28px;background:rgba(255,255,255,.48);backdrop-filter:blur(24px) saturate(190%);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 45px rgba(31,84,140,.22)}body.dark nav{background:rgba(10,14,20,.55)}nav button.on{background:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 8px 24px rgba(0,0,0,.12)}main{padding-bottom:104px}.hero{background:transparent}.hero:after{display:none}#carPhoto{position:relative;width:108%;margin:0 -4%;border-radius:34px;overflow:hidden;box-shadow:0 24px 55px rgba(28,76,130,.25);border:1px solid rgba(255,255,255,.85)}#carPhoto img{width:100%;height:235px;object-fit:cover;display:block}#carPhoto .tint{position:absolute;inset:0;mix-blend-mode:hue;opacity:.28;pointer-events:none}.remote button{background:rgba(255,255,255,.45);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 12px 28px rgba(31,84,140,.14)}input,select{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(14px);border-color:rgba(255,255,255,.8)!important}
+#splash{background:var(--bg);color:var(--text);position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#6fb2ff,#eaf5ff 55%,#ffffff);transition:opacity .7s ease,transform .7s ease}#splash.hide{opacity:0;transform:scale(1.06);pointer-events:none}.splashRing{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.38);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 60px rgba(28,76,130,.25),inset 0 1px 0 #fff;animation:pop 1s cubic-bezier(.2,.9,.2,1)}.splashRing span{font-size:42px;font-weight:800;letter-spacing:-2px}.splashTitle{margin-top:22px;font-size:30px;font-weight:800;letter-spacing:-.5px}.splashSub{color:#456}.splashBar{width:150px;height:5px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden;margin-top:28px}.splashBar i{display:block;height:100%;width:45%;border-radius:99px;background:#1c69d4;animation:load 1.15s ease-in-out infinite}@keyframes pop{from{opacity:0;transform:scale(.75) translateY(18px)}to{opacity:1;transform:none}}@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}.page.on{animation:enter .55s cubic-bezier(.2,.9,.2,1)}@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}*{box-sizing:border-box}main{width:100%;max-width:780px;overflow-x:hidden}.hero{margin:0;padding:18px 2px;border-radius:34px}#carPhoto{width:100%;margin:0}#splash{background:var(--bg);color:var(--text);overflow:hidden}
+:root{--pageBg:linear-gradient(160deg,#8fc2ff,#eaf4ff 38%,#f7fbff 65%,#d9eaff);--glass:rgba(255,255,255,.46);--glassBorder:rgba(255,255,255,.82);--glassText:#11161d}
+body{background:var(--pageBg)!important;background-attachment:fixed!important;color:var(--glassText)}
+body.dark{--pageBg:linear-gradient(160deg,#05080f,#101827 45%,#1b2a44);--glass:rgba(18,26,40,.52);--glassBorder:rgba(255,255,255,.20);--glassText:#f5f7fa}
+body.blue{--pageBg:linear-gradient(160deg,#003b8f,#1c69d4 48%,#9fd0ff);--glass:rgba(255,255,255,.34);--glassBorder:rgba(255,255,255,.72);--glassText:#07182e}
+body.red{--pageBg:linear-gradient(160deg,#2b0508,#7d1020 48%,#ffb3ba);--glass:rgba(255,255,255,.36);--glassBorder:rgba(255,255,255,.72);--glassText:#2b0508}
+body.green{--pageBg:linear-gradient(160deg,#02351f,#00a86b 48%,#baffdf);--glass:rgba(255,255,255,.38);--glassBorder:rgba(255,255,255,.75);--glassText:#02351f}
+body:before,body:after{filter:none;opacity:.35;background:radial-gradient(circle,rgba(255,255,255,.75),transparent 68%)}
+.card,.carItem,.pill,button,input,select,textarea{background:var(--glass)!important;color:var(--glassText)!important;border:1px solid var(--glassBorder)!important;backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);box-shadow:0 14px 34px rgba(20,60,110,.14),inset 0 1px 0 rgba(255,255,255,.75)}
+button{border-radius:22px;transition:transform .16s ease,background .16s ease}button:active{transform:scale(.97)}input,select{border-radius:18px}.card{border-radius:30px}.carItem{border-radius:24px;padding:10px}
+nav{grid-template-columns:repeat(6,1fr)!important;position:fixed!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:50!important;border-radius:30px!important;background:var(--glass)!important;border:1px solid var(--glassBorder)!important;backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);box-shadow:0 20px 48px rgba(20,60,110,.24),inset 0 1px 0 rgba(255,255,255,.8);padding:7px!important}
+nav button{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;border-radius:22px;color:var(--glassText)!important}nav button.active{background:rgba(255,255,255,.62)!important;box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(20,60,110,.16)!important}
+.garageLink{position:absolute;right:8px;top:14px;width:auto;padding:10px 18px;border-radius:99px;font-weight:800;letter-spacing:.2px}
+.page.active{animation:enter .34s cubic-bezier(.2,.9,.2,1)}@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.remote button{border-radius:26px}.muted{color:color-mix(in srgb,var(--glassText) 62%,transparent)}
+.hero{position:relative;margin:-16px -14px 14px;padding:22px 18px 18px;min-height:430px;border-radius:0 0 38px 38px;overflow:hidden;background:#0b1220}
+#carPhoto{position:absolute!important;inset:0;width:100%!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#carPhoto img{width:100%;height:100%!important;object-fit:cover;object-position:center 62%}
+.heroShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,12,28,.62) 0%,rgba(4,12,28,.18) 42%,rgba(4,12,28,.06) 62%,rgba(4,12,28,.72) 100%);pointer-events:none}
+.heroContent{position:relative;z-index:2;color:#fff}
+.allgood{color:#fff!important;text-shadow:0 3px 22px rgba(0,0,0,.65),0 1px 3px rgba(0,0,0,.8)}
+.allgood:before{content:'';display:block;width:52px;height:6px;border-radius:99px;background:linear-gradient(90deg,#1c69d4,#7dd3fc);margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.allgood.warn:before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.allgood.crit{color:#ff5252!important}.allgood.crit:before{background:linear-gradient(90deg,#e53935,#ff5252)}
+#carNameTop{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.75)}
+.garageLink{z-index:3;color:#fff!important;background:rgba(10,20,40,.38)!important;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:9px 16px!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.heroText{color:#fff!important;text-shadow:0 1px 10px rgba(0,0,0,.8);margin-top:150px}
+.heroText .muted{color:rgba(255,255,255,.85)!important}
+#obdErrors{position:relative;z-index:2;margin-top:12px;background:rgba(60,18,8,.55);backdrop-filter:blur(18px);border:1px solid rgba(251,191,36,.65);border-radius:24px;padding:14px 16px;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+#obdErrors h3{margin:0 0 8px;font-size:17px}
+#obdErrors ul{margin:0;padding-left:18px}
+#obdErrors li{margin:4px 0}
+
+.hero{background:transparent!important;overflow:visible}
+#carPhoto{position:fixed!important;top:0;left:0;right:0;height:470px;z-index:0;pointer-events:none;background:linear-gradient(180deg,#7aa7e8,#dbeafe 55%,#f7fbff)}
+body.dark #carPhoto{background:linear-gradient(180deg,#0b1220,#16233a 60%,#0b1220)}
+#carPhoto img{object-fit:contain!important;object-position:center 58%}
+.heroShade{position:fixed;top:0;left:0;right:0;height:470px;z-index:0}
+body:not(.onHome) #carPhoto,body:not(.onHome) .heroShade{display:none}
+#home .card,#home .remote{position:relative;z-index:2}
+
+nav{grid-template-columns:repeat(3,1fr)!important}
+body.isAdmin nav{grid-template-columns:repeat(4,1fr)!important}
+body:not(.isPremium) .premiumOnly{display:none!important}
+body:not(.isPlus):not(.isPremium) .plusOnly{display:none!important}
+.remote{grid-template-columns:repeat(5,1fr)}
+body:not(.isPlus):not(.isPremium) .remote{grid-template-columns:1fr}
+#carPhoto{transition:opacity .25s linear}
+
+#errorsCard.errWarn{border:2px solid #f5a623!important;box-shadow:0 0 0 4px rgba(245,166,35,.18),0 18px 45px rgba(245,166,35,.25)}
+#errorsCard.errCrit{border:2px solid #e53935!important;box-shadow:0 0 0 4px rgba(229,57,53,.2),0 18px 45px rgba(229,57,53,.3)}
+.errItem{padding:10px 12px;border-radius:16px;margin:8px 0;background:rgba(255,255,255,.5)}
+.errItem.crit{background:rgba(229,57,53,.16);color:#b71c1c;font-weight:700}
+.errItem.warn{background:rgba(245,166,35,.18)}
+#loading.hidden{display:none!important}@keyframes ptrSpin{to{transform:rotate(360deg)}}#ptr.spin span{display:inline-block;animation:ptrSpin .8s linear infinite}#home.active{animation:none!important;transform:none!important}.modalWrap{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+.modalWrap.hidden{display:none}
+.modalCard{width:100%;max-width:420px;border-radius:24px;padding:22px;background:var(--glass);backdrop-filter:blur(22px);border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);z-index:130;background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border);color:var(--text);padding:14px 20px;border-radius:18px;font-weight:600;box-shadow:0 18px 44px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style></head><body><div id="splash"><img src="logo-am.png" style="width:150px;height:150px;object-fit:contain;animation:pop 1s cubic-bezier(.2,.9,.2,1)"><div class="splashTitle">AM Connect</div><div class="splashSub">Conectivitate pentru mașina ta clasică</div><div class="splashBar"><i></i></div></div><script>var _v=(location.search.match(/v=(\d+)/)||[])[1]||"";if(location.search.indexOf("widgetRefresh")>=0||localStorage.getItem("splashV")===_v){var sp=document.getElementById("splash");if(sp)sp.remove();}else localStorage.setItem("splashV",_v);setTimeout(function(){var s=document.getElementById("splash");if(s){s.classList.add("hide");setTimeout(function(){s.remove();},750);}},1450);</script><div id="loading" class="hidden" style="position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><img src="logo-am.png" style="width:150px;height:150px;object-fit:contain;animation:pop 1s cubic-bezier(.2,.9,.2,1)"><div id="loadingText" style="font-weight:700">Se încarcă datele…</div><script>if(localStorage.getItem("lang")==="en")document.getElementById("loadingText").textContent="Loading data…";</script><pre id="loadLog" style="position:absolute;bottom:18px;left:14px;right:14px;white-space:pre-wrap;word-break:break-all;font-size:11px;opacity:.75"></pre></div><div id="ptr" style="position:fixed;top:-54px;left:50%;transform:translateX(-50%);z-index:98;width:44px;height:44px;border-radius:50%;background:var(--glass);color:var(--accent,#1769e0);border:2px solid var(--accent,#1769e0);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:top .18s"><span>↻</span></div><main>
+<section id="auth" class="page active"><div class="top"><div><h1>AM Connect</h1><div class="muted">Conectivitate pentru BMW E și F fără servicii online din fabrică.</div></div><img src="logo-am.png" style="width:84px;height:84px;object-fit:contain"></div>
+<div class="card"><h2>Cont utilizator</h2><label>Email</label><form id="loginForm" autocomplete="on" onsubmit="event.preventDefault();login()"><input id="email" name="username" type="email" autocomplete="username" autocapitalize="none"><label>Parolă</label><input id="authPass" name="password" type="password" autocomplete="current-password">
+<label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input id="rememberMe" type="checkbox" checked style="width:22px;height:22px"> Ține-mă minte</label><div class="row"><button type="submit">Intră în cont</button><button class="alt" type="button" onclick="register()">Creează cont</button></div></form>
+<p class="muted small">Contul și garajul tău sunt sincronizate online.</p><p id="authMsg" class="muted"></p></div></section>
+
+<section id="home" class="page"><div class="hero"><div id="carPhoto"></div><div class="heroShade"></div><button class="garageLink" onclick="show('garage',null)">Garaj</button> <button class="garageLink" style="left:auto;right:110px" onclick="openNotifications()">🔔<span id="notifBadge"></span></button><div class="heroContent"><div class="allgood" id="statusTitle">TOTUL<br>E OK</div><h1 id="carNameTop" style="margin:8px 0 0;font-size:26px">BMW E91 Seria 3 Touring</h1><div class="heroText"><span class="pill" id="conn">Modul neconectat</span><div id="carSub">—</div><div class="muted small">Actualizat de la mașină · <span id="updatedTop">—</span></div><button class="garageLink" style="position:static;margin-top:10px" id="pairBtnHome" onclick="openPair()">Împerechează modul</button> <button class="garageLink" style="position:static;margin-top:10px" id="upgradeBtnHome" onclick="openUpgrade(car().id)">⬆ Upgrade</button> <span class="pill" id="planBadge">Standard</span></div><div id="obdErrors" class="hidden"></div></div></div>
+<div class="card hidden" id="pairCard"><h2>📦 Înregistrează modulul</h2>
+<p class="muted">Mașina nu are încă un modul împerecheat, de aceea nu afișăm date.</p>
+<p><b>1.</b> Montează modulul AM Connect pe mașină, conform instrucțiunilor din pachet.<br>
+<b>2.</b> Scanează codul QR de pe cutie sau introdu manual codul de împerechere.<br>
+<b>3.</b> Apasă Împerechează — datele mașinii apar automat.</p>
+<label>Cod modul</label><input id="pairCodeHome" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX">
+<button onclick="pairFromHome()">Împerechează modulul</button>
+<button class="alt" onclick="scanPairCode()">📷 Scanează codul</button>
+<p id="pairHomeMsg" class="muted"></p></div>
+<div class="card" id="stateCard"><h2>Starea mașinii</h2><div class="grid"><div class="stat"><span>Viteză</span><b id="speed">0 km/h</b></div><div class="stat"><span>Stare</span><b id="state">Parcată</b></div><div class="stat" id="batStat" style="position:relative;cursor:pointer" onclick="batTip()"><span>Baterie mașină ⓘ</span><b id="bat">—</b><div id="batTooltip" class="hidden" style="position:absolute;bottom:110%;left:0;right:0;background:rgba(20,28,40,.92);color:#fff;border-radius:14px;padding:10px 12px;font-size:12px;z-index:5"></div></div><div class="stat"><span>Încuiere / uși</span><b id="lockState">—</b></div></div></div>
+<div class="card" style="padding:8px"><div class="remote" style="margin:0"><button class="plusOnly" onclick="premiumCmd('Blocat')">🔒<span>Blochează</span></button><button class="plusOnly" onclick="premiumCmd('Deblocat')">🔓<span>Deblochează</span></button><button class="plusOnly" onclick="premiumCmd('Lumini')">💡<span>Lumini</span></button><button class="plusOnly" onclick="premiumCmd('Claxon')">📣<span>Claxon</span></button><button onclick="show('commands',document.querySelectorAll('nav button')[1])">📍<span>Locație</span></button></div></div>
+<div class="card premiumOnly" style="padding:8px"><div class="remote" style="margin:0"><button onclick="premiumCmd('Joc de lumini')">✨<span>Joc lumini</span></button><button onclick="premiumCmd('Animație deblocare')">🎆<span>Animație</span></button><button onclick="premiumCmd('Ventilație')">🌬<span>Ventilație</span></button><button onclick="premiumCmd('Faruri temporizate')">🔦<span>Faruri</span></button></div></div>
+<div class="card" id="errorsCard"><h2>Erori mașină</h2><div id="errorsBody"><p class="muted">✅ Nicio eroare. Mașina este curată.</p></div></div>
+<div class="card"><div class="top"><span class="muted">⛽ Nivel combustibil</span><b style="font-size:24px"><span id="fuel">—</span> <small>% /</small> <span id="range">—</span> <small>km</small></b></div><div style="height:5px;background:var(--border);border-radius:99px;margin-top:12px"><div id="fuelBar" style="height:5px;width:0;background:var(--text);border-radius:99px"></div></div></div>
+
+</section>
+
+<section id="garage" class="page"><div class="top"><h1>Garajul meu</h1><button style="width:auto" onclick="openAddCar()">+ Mașină</button></div><p id="garageMsg" class="muted small"></p><div id="carList"></div>
+</section>
+
+<section id="commands" class="page"><h1>Hartă</h1><div class="card"><h2>Locație mașină</h2><div id="map"></div><p class="muted small" id="coords"></p></div></section>
+
+<section id="settings" class="page"><h1>Cont</h1><div class="card"><h2 id="langTitle">Limbă</h2><select id="lang" onchange="setLang(this.value)"><option value="ro">Română</option><option value="en">English</option></select></div><div class="card"><h2>Temă aplicație</h2><select id="theme" onchange="setTheme(this.value)"><option value="">MyBMW Light</option><option value="dark">MyBMW Dark</option><option value="blue">BMW Blue</option><option value="carbon">Carbon Red</option><option value="green">Electric Green</option></select></div>
+<div class="card"><h2>Detalii cont</h2><p class="muted" id="accountInfo"></p>
+<label>Nume complet</label><input id="accName" placeholder="Nume Prenume">
+<label>Telefon</label><input id="accPhone" type="tel" placeholder="07xx xxx xxx">
+<label>Adresă</label><input id="accAddress" placeholder="Stradă, număr, oraș">
+<button onclick="saveAccount()">Salvează detaliile</button><p class="muted small" id="accMsg"></p></div>
+<div class="card"><h2>⌚ Ceas</h2><p class="muted small">Deschide AM Connect pe ceas, apoi introdu aici codul de 6 cifre afișat pe ceas.</p>
+<label>Cod ceas</label><input id="watchCode" inputmode="numeric" maxlength="6" placeholder="123456">
+<button onclick="claimWatch()">Leagă ceasul</button><p class="muted small" id="watchMsg"></p></div>
+<div class="card"><h2>Licență</h2><p id="licenseInfo" class="muted">Se verifică…</p></div>
+<div class="card" style="border:1px solid rgba(229,57,53,.55)!important"><button style="background:rgba(229,57,53,.92)!important;color:#fff!important" onclick="logout()">Deconectare</button>
+<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v20.8 web · (Standard)</p></div></section>
+<section id="admin" class="page"><h1>Administrare</h1><div class="card"><h2>Debug</h2><button class="alt" onclick="show('debug',null)">Debug bază de date + Simulator ESP</button><pre id="debugBox" style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:rgba(0,0,0,.06);border-radius:14px;padding:10px;margin-top:14px">debug: aștept verificare…</pre></div>
+</section>
+</main>
+<section id="debug" class="page"><div class="top"><h1>Debug bază de date</h1><button style="width:auto" onclick="show('admin',document.querySelectorAll('nav button')[3])">Înapoi</button></div><div class="card"><h2>Simulator ESP</h2><p class="muted small">Trimiți mesaje ca și cum ar veni de la modul. Conectat = ultimul mesaj mai nou de 15 minute.</p>
+<label>Combustibil % <b id="simFuelV">61</b></label><input id="simFuel" type="range" min="0" max="100" value="61" oninput="simFuelV.textContent=this.value">
+<label>Baterie V <b id="simBatV">12.6</b></label><input id="simBat" type="range" min="10.5" max="15.2" step="0.1" value="12.6" oninput="simBatV.textContent=this.value">
+<label>Viteză km/h <b id="simSpdV">0</b></label><input id="simSpd" type="range" min="0" max="200" value="0" oninput="simSpdV.textContent=this.value">
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="simErr1" type="checkbox" style="width:20px;height:20px"> Eroare lichid parbriz</label>
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="simErr2" type="checkbox" style="width:20px;height:20px"> Eroare nivel ulei</label>
+<button onclick="simSend()">Trimite mesaj ESP acum</button><button class="alt" onclick="simPong()">Răspunde la ping (pong)</button>
+<div class="row"><button class="alt" id="simHbBtn" onclick="simHeartbeat()">Pornește heartbeat (30s)</button><button class="alt" onclick="simDisconnect()">Simulează deconectare</button></div>
+<p class="muted small" id="simStatus">Simulator oprit.</p></div><div class="card"><p class="muted small">Toate interogările aplicației și răspunsurile, live.</p><pre id="debugLive" style="white-space:pre-wrap;word-break:break-all;font-size:11px"></pre></div></section>
+<div id="toast" class="toast"></div>
+<div id="addCarModal" class="modalWrap hidden"><div class="modalCard"><h2>Adaugă mașină</h2>
+<p class="muted">Introdu VIN-ul mașinii. Modelul se detectează automat din VIN.</p>
+<label>VIN mașină</label><input id="fVin" maxlength="17" autocapitalize="characters" placeholder="WBAxxxxxxxxxxxxxx" oninput="vinPreview()">
+<p id="vinDetected" class="muted"></p>
+<button class="alt" onclick="scanVin()">📷 Scanează VIN-ul</button>
+<button onclick="vinStep1()">Continuă</button>
+<div class="row" style="margin-top:10px"><button class="alt" onclick="closeModal('addCarModal')">Anulează</button></div>
+<p id="carMsg" class="muted"></p></div></div>
+<div id="carDetailsModal" class="modalWrap hidden"><div class="modalCard"><h2>Detalii mașină</h2>
+<p class="muted" id="detailsIntro">Am completat ce am găsit din VIN. Verifică și completează ce lipsește.</p>
+<label>Model</label><input id="dModel">
+<label>Culoare</label><select id="dColor"><option value="">Alege culoarea</option><option>Schwarz II</option><option>Black Sapphire Metallic</option><option>Alpinweiss</option><option>Mineralweiss Metallic</option><option>Titansilber Metallic</option><option>Space Grau Metallic</option><option>Sophistograu Metallic</option><option>Graphit Metallic</option><option>Estoril Blau Metallic</option><option>Le Mans Blau Metallic</option><option>Tiefseeblau Metallic</option><option>Imperial Blau Metallic</option><option>Melbourne Rot Metallic</option><option>Karmesin Rot</option><option>Oxford Gruen Metallic</option><option>Tasman Gruen Metallic</option><option>Havanna Metallic</option><option>Marrakesch Braun Metallic</option><option>Champagne Metallic</option><option>Valencia Orange Metallic</option><option>Dakar Gelb</option><option>Techno Violett Metallic</option></select>
+<label>An fabricație</label><input id="dYear" inputmode="numeric" placeholder="2006">
+<label>Motor</label><input id="dEngine" placeholder="320d">
+<label>Cutie de viteze</label><select id="dTrans"><option value="">Alege cutia</option><option>Manuală</option><option>Automată</option><option>Steptronic</option><option>DCT</option><option>SMG</option></select>
+<label>Număr de înmatriculare</label><input id="dPlate" autocapitalize="characters" placeholder="IS-00-XXX">
+<button onclick="saveCarFinal()">Salvează mașina</button>
+<div class="row" style="margin-top:10px"><button class="alt" onclick="closeModal('carDetailsModal');$('addCarModal').classList.remove('hidden')">Înapoi</button></div>
+<p id="detailsMsg" class="muted"></p></div></div>
+<div id="upgradeModal" class="modalWrap hidden"><div class="modalCard"><h2>Upgrade abonament</h2>
+<p class="muted" id="upgradeCar"></p>
+<label>Plan dorit</label><select id="upgradePlan"><option value="plus">Plus — blocat, deblocat, claxon, lumini</option><option value="premium">Premium — Plus + jocuri de lumini, animații, ventilație</option></select>
+<button onclick="sendUpgrade()">Trimite cererea</button>
+<div class="row" style="margin-top:10px"><button class="alt" onclick="closeModal('upgradeModal')">Anulează</button></div>
+<p id="upgradeMsg" class="muted">Cererea ajunge la admin pentru validare. Planul se activează după aprobare.</p></div></div>
+<div id="notifModal" class="modalWrap hidden"><div class="modalCard"><h2>🔔 Notificări</h2>
+<div id="notifList" style="max-height:55vh;overflow:auto"></div>
+<div class="row" style="margin-top:10px"><button class="alt" onclick="markNotifsRead()">Marchează citite</button><button class="danger" onclick="deleteNotifs()">Șterge toate</button>
+<button class="alt" onclick="closeModal('notifModal')">Închide</button></div></div></div>
+<div id="pairModal" class="modalWrap hidden"><div class="modalCard"><h2>Împerechează modulul</h2>
+<p class="muted">Introdu codul de împerechere primit în pachet cu modulul, pentru mașina selectată.</p>
+<label>Cod modul</label><input id="fPairCode" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX">
+<button class="alt" onclick="scanPairCode()">📷 Scanează codul</button>
+<button onclick="pairModule()">Împerechează</button>
+<div class="row" style="margin-top:10px"><button class="alt" onclick="closeModal('pairModal')">Anulează</button></div>
+<p id="pairMsg" class="muted"></p></div></div>
+<nav id="nav" class="hidden"><button class="active" onclick="show('home',this)">🚗<br>Mașină</button><button onclick="show('commands',this)">🗺<br>Hartă</button><button onclick="show('settings',this)">👤<br>Cont</button><button id="adminTab" class="hidden" onclick="show('admin',this)">🛠<br>Admin</button></nav>
+<script>
+const $=id=>document.getElementById(id),val=id=>$(id).value.trim();let map,marker,last={lat:47.1585,lon:27.6014,speed:0},callbacks={},seq=0,formPhoto='';
+let db=JSON.parse(localStorage.getItem('garajSmart')||'{"users":{},"session":null,"theme":""}');
+function persist(){localStorage.setItem('garajSmart',JSON.stringify(db));}
+function user(){return db.session?db.users[db.session]:null;}function cars(){return user()?user().cars:[];}function car(){return cars().find(c=>c.id===user().selected)||cars()[0];}async function saveThemeDb(t){try{let u=user();if(!u)return;let c=cloud(),tok=await authToken();await http('PATCH',c.url+'/rest/v1/profiles?email=eq.'+encodeURIComponent(u.email),JSON.stringify({theme:t||'light'}),'application/json',sbHeaders(c,tok));}catch(e){}}
+function setTheme(t){db.theme=t;saveThemeDb(t);let keep=[...document.body.classList].filter(x=>['isAdmin','isPremium','onHome'].includes(x));document.body.className=t;keep.forEach(x=>document.body.classList.add(x));$('theme').value=t;persist();}
+window.__httpDone=(id,code,text)=>{let cb=callbacks[id];delete callbacks[id];if(cb)cb(code,text);};
+function http(method,url,body,ct,headers){let safe=(body||'').replace(/"password"\s*:\s*"[^"]*"/g,'"password":"***"');dbgLive('→ '+method+' '+url+(safe?'\n'+safe:''));return new Promise(res=>{let id='h'+(++seq);callbacks[id]=(code,text)=>{dbgLive('← '+code+' '+String(text).slice(0,600));res({code,text});};if(window.Android&&Android.http){Android.http(id,method,url,body||'',ct||'',headers||'');}else{let hd={};String(headers||'').split('\n').forEach(l=>{let i=l.indexOf(':');if(i>0)hd[l.slice(0,i).trim()]=l.slice(i+1).trim();});if(ct)hd['Content-Type']=ct;fetch(url,{method:method,headers:hd,body:(method==='GET'||method==='HEAD')?undefined:(body||undefined)}).then(async r=>{window.__httpDone(id,r.status,await r.text());}).catch(e=>window.__httpDone(id,0,String(e)));}});}
+function cloud(){return {url:'https://bmyfnzzcvzijgjiltfrq.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJteWZuenpjdnppamdqaWx0ZnJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTg2MDUsImV4cCI6MjExMzc5NDYwNX0.b0EBcCFJ3daKpcMRxbuuwOFcrjQNBiM1OJQ4HLDV9mA'};}
+function saveCloud(){localStorage.setItem('sbUrl',val('sbUrl'));localStorage.setItem('sbKey',val('sbKey'));$('cloudMsg').textContent='Cloud salvat. Deconectează-te și intră din nou pentru sincronizare.';}
+function sbHeaders(c,t){return 'apikey: '+c.key+'\nAuthorization: Bearer '+(t||c.key);}
+async function sbAuth(mode){let c=cloud();if(!c.url||!c.key)return null;let path=mode==='register'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';let r=await http('POST',c.url+path,JSON.stringify({email:val('email'),password:val('authPass')}),'application/json',sbHeaders(c));let j=JSON.parse(r.text||'{}');if(r.code>=300)throw new Error(j.msg||j.message||'Eroare cloud '+r.code);return j;}
+async function register(){try{let j=await sbAuth('register');createLocal();$('authMsg').textContent=j?'Cont cloud creat. Verifică emailul dacă cere confirmare, apoi intră.':'Cont local creat.';if(!j)enter();}catch(e){$('authMsg').textContent=e.message;}}
+async function login(){try{let j=await sbAuth('login');if(j&&j.access_token){localStorage.setItem('sbToken',j.access_token);if(j.refresh_token)localStorage.setItem('sbRefresh',j.refresh_token);}if(j&&j.user&&j.user.email)$('email').value=j.user.email;createLocal();localStorage.setItem('rememberMe',$('rememberMe').checked?'1':'0');if($('rememberMe').checked)localStorage.setItem('rememberEmail',val('email'));else localStorage.removeItem('rememberEmail');if(window.Android&&Android.commitAutofill)Android.commitAutofill();enter();if(j)syncCars();}catch(e){$('authMsg').textContent=e.message;}}
+function createLocal(){let e=val('email').toLowerCase();if(!e||!val('authPass'))throw new Error('Completează email și parolă');if(!db.users[e])db.users[e]={email:e,cars:[defaultCar()],selected:null};db.users[e].selected=db.users[e].cars[0]?.id;db.session=e;persist();}
+function defaultCar(){return{id:Date.now()+'',model:'BMW E91 Seria 3 Touring',vin:'',plate:'',fuel:'',range:'',colorName:'Schwarz II',colorHex:'#111111',bodyType:'wagon',modelSource:'manual',colorSource:'manual'};}
+async function premiumCmd(x){let u=user();
+ let plusCmds=['Blocat','Deblocat','Lumini','Claxon'];
+ let need=plusCmds.includes(x)?2:3;
+ let level=u&&u.plan==='premium'?3:u&&u.plan==='plus'?2:1;
+ if(level<need){showToast('Funcție '+(need===3?'Premium':'Plus')+' — ai nevoie de abonamentul '+(need===3?'Premium':'Plus'));return;}
+ let map={'Blocat':'lock','Deblocat':'unlock','Lumini':'lights','Claxon':'horn',
+  'Joc de lumini':'light_show','Animație deblocare':'welcome_show','Ventilație':'ventilation','Faruri temporizate':'timed_lights'};
+ let c=cloud(),t=await authToken();
+ let r=await http('POST',c.url+'/rest/v1/rpc/request_command',
+  JSON.stringify({p_vehicle:car().id,p_command:map[x]||x}),'application/json',sbHeaders(c,t));
+ if(r.code<300){let cmdId=JSON.parse(r.text);showToast('Comandă trimisă, aștept răspunsul mașinii…');
+  let done=false;let progTimer=setTimeout(()=>{try{Android.notifyProgress('AM Connect','Se execută: '+x+' — aștept răspunsul mașinii…');}catch(e){}},2500);
+  for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,1500));
+   let cr=await http('GET',c.url+'/rest/v1/commands?select=status&id=eq.'+cmdId,'',null,sbHeaders(c,t));
+   let cj=JSON.parse(cr.text||'[]');
+   if(cj.length&&cj[0].status==='done'){done=true;break;}
+   if(cj.length&&cj[0].status==='failed')break;}
+  clearTimeout(progTimer);try{Android.cancelProgress();}catch(e){}await fetchModuleData(false);
+  showToast(done?'Mașina a confirmat: '+x:'Mașina nu a răspuns încă. Starea se actualizează la următorul mesaj.');}
+ else{let m='';try{m=JSON.parse(r.text).message||r.text;}catch(e){m=r.text;}showToast('Refuzat de server: '+m);loadLog('request_command '+r.code+' '+r.text);}}
+async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v20.8 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
+
+async function authToken(){let c=cloud(),t=localStorage.getItem('sbToken');
+ let test=await http('GET',c.url+'/rest/v1/vehicles?select=id&limit=1','',null,sbHeaders(c,t));
+ if(test.code<300)return t;
+ let rt=localStorage.getItem('sbRefresh');
+ if(rt){try{let r=await http('POST',c.url+'/auth/v1/token?grant_type=refresh_token',JSON.stringify({refresh_token:rt}),'application/json',sbHeaders(c));
+  let j=JSON.parse(r.text||'{}');
+  if(j.access_token){localStorage.setItem('sbToken',j.access_token);
+   if(j.refresh_token)localStorage.setItem('sbRefresh',j.refresh_token);
+   loadLog('Sesiune reimprospatata cu refresh token');return j.access_token;}}catch(e){}}
+ loadLog('Sesiune expirata, trebuie relogare');
+ if(typeof showToast==='function')showToast('Sesiunea a expirat. Deconecteaza-te si intra din nou.');
+ return t;}
+function setConn(txt,color){let el=$('conn');el.textContent=(typeof tr==='function')?tr(txt):txt;el.style.setProperty('background',color==='green'?'rgba(46,158,79,.92)':color==='yellow'?'rgba(230,168,23,.95)':'rgba(229,57,53,.95)','important');el.style.setProperty('color','#fff','important');}
+async function fetchModuleData(manual){let c=cloud(),car0=car();setConn('Se conectează…','yellow');let connStart=Date.now();loadLog('Cer datele mașinilor utilizatorului conectat…');try{
+ let t=await authToken();
+ let vr=await http('GET',c.url+'/rest/v1/vehicles?select=id,model,color_name,vin','',null,sbHeaders(c,t));
+ let vs=JSON.parse(vr.text||'[]');
+ if(!vs.length){setConn('Modul deconectat','red');$('updatedTop').textContent='—';loadLog('Utilizatorul nu are mașini în baza de date');return;}
+ let mine=(car0&&car0.vin)?vs.find(v=>(v.vin||'').toUpperCase()===car0.vin.toUpperCase()):vs[0];
+ if(!mine)mine=vs[0];
+ if(mine.vin)car0.vin=mine.vin;if(mine.model)car0.model=mine.model;if(mine.color_name)car0.colorName=mine.color_name;
+ let pingId=null,pingStart=Date.now();if(manual){try{let pr=await http('POST',c.url+'/rest/v1/rpc/request_ping',JSON.stringify({p_vehicle:mine.id}),'application/json',sbHeaders(c,t));pingId=JSON.parse(pr.text);loadLog('Ping trimis modulului (#'+pingId+')');}catch(e){}}
+ let r=await http('GET',c.url+'/rest/v1/telemetry?select=*&vehicle_id=eq.'+mine.id+'&order=recorded_at.desc&limit=1','',null,sbHeaders(c,t));
+ let rows=JSON.parse(r.text||'[]');
+ if(!rows.length){setConn('Modul deconectat','red');$('updatedTop').textContent='—';loadLog('Modulul mașinii tale nu a trimis date: deconectat');return;}
+ let td=rows[0],when=new Date(td.recorded_at),ageMin=(Date.now()-when.getTime())/60000;
+ let prevSeen=localStorage.getItem('lastModuleTs');
+ let attempts=+(localStorage.getItem('moduleAttempts')||0);
+ if(manual){attempts++;localStorage.setItem('moduleAttempts',attempts);}
+ if(manual&&prevSeen===td.recorded_at){
+   window._pongOk=false;loadLog('Aștept răspuns de la modul (ascultare 45s)…');
+   for(let i=0;i<22;i++){await new Promise(r=>setTimeout(r,2000));
+     let rr=await http('GET',c.url+'/rest/v1/telemetry?select=*&vehicle_id=eq.'+mine.id+'&order=recorded_at.desc&limit=1','',null,sbHeaders(c,t));
+     let rw=JSON.parse(rr.text||'[]');
+     let pong=false;if(pingId){let cr=await http('GET',c.url+'/rest/v1/commands?select=status,done_at&id=eq.'+pingId,'',null,sbHeaders(c,t));let cj=JSON.parse(cr.text||'[]');pong=cj.length&&cj[0].status==='done';if(pong){window._pongOk=true;loadLog('Pong primit în '+Math.round((Date.now()-pingStart)/1000)+'s');}}
+     if(pong||(rw.length&&rw[0].recorded_at!==prevSeen)){td=rw[0];when=new Date(td.recorded_at);ageMin=(Date.now()-when.getTime())/60000;loadLog('Modulul a răspuns în timpul ascultării');break;}}
+ }
+ let noResponse=manual&&prevSeen===td.recorded_at&&ageMin>2&&!window._pongOk;
+ if(manual)localStorage.setItem('lastModuleTs',td.recorded_at);
+ if(!noResponse)localStorage.setItem('moduleAttempts',0);
+ loadLog('Interogare modul #'+attempts+': '+(noResponse?'fără răspuns nou':'răspuns primit'));
+ let wait=Math.max(0,1200-(Date.now()-connStart));await new Promise(r=>setTimeout(r,wait));
+ if(ageMin>15||noResponse)setConn('Modul deconectat','red');else setConn('● Modul conectat','green');
+ let stamp=when.toLocaleString('ro-RO');
+ if(td.fuel_percent!=null)car0.fuel=td.fuel_percent;if(td.range_km!=null)car0.range=td.range_km;
+ car0.errors=td.errors||[];car0.batteryV=td.battery_v;persist();render();
+ $('updatedTop').textContent=stamp;
+ if(td.battery_v!=null){let b=$('bat');b.textContent=td.battery_v+' V';b.style.color=td.battery_v>12.4?'#2e9e4f':(td.battery_v>=12.2?'#e6a817':'#e53935');}
+ if(td.lat!=null&&td.lon!=null){let co=$('coords');if(co)co.textContent=td.lat.toFixed(6)+', '+td.lon.toFixed(6)+' · '+(LANG==='en'?'last position':'ultima poziție');if(typeof marker!=='undefined'&&marker){marker.setLatLng([td.lat,td.lon]);}}
+ if(td.speed_kmh!=null){$('speed').textContent=Math.round(td.speed_kmh)+' km/h';$('state').textContent=td.speed_kmh>3?'În mișcare':'Parcată';}
+ let raw=td.raw||{},doors=td.doors||raw.doors||{};
+ let open=[];if(doors.drv)open.push('șofer');if(doors.pas)open.push('pasager');if(doors.rl)open.push('stânga spate');if(doors.rr)open.push('dreapta spate');if(doors.trunk)open.push('portbagaj');if(doors.hood)open.push('capotă');
+ let lockTxt=open.length?'🚪 Deschis: '+open.join(', '):(raw.lock===1?'🔒 Blocată':raw.lock===0?'🔓 Deblocată':'—');
+ let ls=$('lockState');if(ls){ls.textContent=lockTxt;ls.style.color=open.length?'#e53935':(raw.lock===1?'#2e9e4f':'#e6a817');}
+ loadLog('Date modul primite, ultimele la '+stamp+(ageMin>15?' (deconectat)':''));
+}catch(e){setConn('Modul deconectat','red');loadLog('Eroare cerere modul: '+e.message);}}
+
+function batTip(){let b=$('bat'),tip=$('batTooltip');let v=parseFloat(b.textContent);let txt=isNaN(v)?'Încă nu avem date de la modul despre baterie.':v>12.4?'Bateria este sănătoasă. Mașina poate fi trezită oricând pentru date proaspete.':v>=12.2?'Bateria este slăbită. Ca să o protejăm, mașina este trezită mai rar, doar când datele sunt vechi.':'Bateria este foarte slabă. Mașina nu mai este trezită deloc, ca să nu rămâi fără curent de pornire.';tip.textContent=txt;tip.classList.toggle('hidden');if(!tip.classList.contains('hidden'))setTimeout(()=>tip.classList.add('hidden'),5000);}
+
+
+const EN={'Mașină':'Car','Hartă':'Map','Cont':'Account','Garaj':'Garage','Temă aplicație':'App theme','Detalii cont':'Account details','Nume complet':'Full name','Telefon':'Phone','Adresă':'Address','Salvează detaliile':'Save details','Licență':'License','Deconectare':'Log out','Starea mașinii':'Vehicle status','Viteză':'Speed','Stare':'State','Parcată':'Parked','În mișcare':'Moving','Baterie mașină':'Car battery','Actualizat':'Updated','Erori mașină':'Vehicle errors','Combustibil':'Fuel','Autonomie':'Range','TOTUL':'ALL','E OK':'GOOD','NECESITĂ':'NEEDS','ATENȚIE':'ATTENTION','BATERIE':'BATTERY','SLABĂ':'LOW','Modul conectat':'Module connected','Modul deconectat':'Module disconnected','Se conectează…':'Connecting…','Licență expirată':'License expired','Actualizat de la mașină':'Updated from car','Adaugă mașină':'Add car','Mașinile mele':'My cars','Limbă':'Language','Administrare':'Administration','Înapoi':'Back','Intră în cont':'Log in','Creează cont':'Create account','Parolă':'Password','Ține-mă minte':'Remember me','Cont utilizator':'User account','Se încarcă datele…':'Loading data…','Nicio eroare. Mașina este curată.':'No errors. The car is clean.','O eroare detectată':'One error detected','erori detectate':'errors detected','Baterie slabă':'Low battery','Comenzi':'Commands','Blochează':'Lock','Deblochează':'Unlock','Lumini':'Lights','Claxon':'Horn','Locație':'Location','Setări':'Settings','Detalii salvate în cont.':'Details saved to account.','Se verifică…':'Checking…','activă':'active','expirată':'expired','fără abonament':'no subscription','Valabilă până la':'Valid until','Administrator':'Administrator','Utilizator':'User','Simulator ESP':'ESP Simulator','Trimite mesaj ESP acum':'Send ESP message now','Pornește heartbeat (30s)':'Start heartbeat (30s)','Oprește heartbeat':'Stop heartbeat','Simulează deconectare':'Simulate disconnect','Eroare lichid parbriz':'Washer fluid error','Eroare nivel ulei':'Oil level error','Debug bază de date + Simulator ESP':'Database debug + ESP Simulator'};
+Object.assign(EN,{'Seria':'Series','Nivel combustibil':'Fuel level','Actualizat de la mașină':'Updated from car','eroare detectată':'error detected','Locație mașină':'Car location','Ultima poziție':'Last position','Nume Prenume':'First Last name','Selectată':'Selected','Alege':'Choose','culoare necunoscută':'unknown color','+ Mașină':'+ Car','Cod de împerechere modul':'Module pairing code','Împerechează mașina cu modulul':'Pair car with module','Șterge mașina':'Delete car','VIN mașină':'Car VIN','Introdu doar VIN-ul mașinii și codul de împerechere primit în pachet cu modulul.':'Enter only the car VIN and the pairing code received in the package with the module.','Conectivitate pentru BMW E și F fără servicii online din fabrică.':'Connectivity for BMW E and F without factory online services.','Contul și garajul tău sunt sincronizate online.':'Your account and garage are synced online.','Viteză km/h':'Speed km/h','Combustibil %':'Fuel %','Baterie V':'Battery V','Nivel scăzut lichid de parbriz':'Washer fluid level low','Nivel scăzut ulei motor':'Engine oil level low','Stradă, număr, oraș':'Street, number, city','de la mașină':'from car','ultima poziție':'last position','demo /':'','eroare/errors':'errors','Mașina nu mai este trezită, ca să nu rămâi fără curent de pornire.':'The car is no longer woken up, so you do not run out of starting power.'});
+let LANG=localStorage.getItem('lang')||'ro';
+function tr(t){if(LANG!=='en')return t;let out=t;for(let k of Object.keys(EN).sort((a,b)=>b.length-a.length))out=out.split(k).join(EN[k]);return out;}
+function translateDom(){if(LANG!=='en')return;let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){let v=n.nodeValue;if(v&&v.trim())n.nodeValue=tr(v);}
+ document.querySelectorAll('[placeholder]').forEach(e=>e.placeholder=tr(e.placeholder));}
+async function setLang(l){LANG=l;localStorage.setItem('lang',l);$('lang').value=l;
+ try{let u=user();if(u){let c=cloud(),tok=await authToken();await http('PATCH',c.url+'/rest/v1/profiles?email=eq.'+encodeURIComponent(u.email),JSON.stringify({language:l}),'application/json',sbHeaders(c,tok));}}catch(e){}
+ if(l==='en')translateDom();else location.reload();}
+async function loadAccount(){try{let u=user();if(!u)return;let c=cloud(),tok=await authToken();
+ let r=await http('GET',c.url+'/rest/v1/profiles?select=full_name,phone,address,language&email=eq.'+encodeURIComponent(u.email),'',null,sbHeaders(c,tok));
+ let j=JSON.parse(r.text||'[]');if(j.length&&j[0].language&&j[0].language!==LANG){LANG=j[0].language;localStorage.setItem('lang',LANG);}if($('lang'))$('lang').value=LANG;translateDom();if(j.length){$('accName').value=j[0].full_name||'';$('accPhone').value=j[0].phone||'';$('accAddress').value=j[0].address||'';}
+ let lr=await http('POST',c.url+'/rest/v1/rpc/user_license_info',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));
+ let li=JSON.parse(lr.text||'{}');
+ let rows=[];
+ for(let x of cars()){let pr=await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:x.id}),'application/json',sbHeaders(c,tok));
+  let plan=JSON.parse(pr.text)||'standard';
+  rows.push('<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span><b>'+x.model+'</b><br><small class="muted">'+(x.vin||'')+'</small></span><b>'+(plan==='premium'?'Premium':plan==='plus'?'Plus':'Standard')+'</b></div>');}
+ $('licenseInfo').innerHTML=rows.join('')||'Nicio mașină în cont.';
+}catch(e){}}
+async function saveAccount(){try{let u=user(),c=cloud(),tok=await authToken();
+ let r=await http('PATCH',c.url+'/rest/v1/profiles?email=eq.'+encodeURIComponent(u.email),JSON.stringify({full_name:val('accName'),phone:val('accPhone'),address:val('accAddress')}),'application/json',sbHeaders(c,tok));
+ $('accMsg').textContent=r.code<300?'Detalii salvate în cont.':'Eroare la salvare: '+r.text;
+}catch(e){$('accMsg').textContent='Eroare: '+e.message;}}
+async function checkAdmin(){try{let c=cloud(),u=user();if(!u)return;$('accountInfo').textContent=u.email+' · verificare rol…';loadLog('Interoghez rol utilizator (is_admin_email)…');setTimeout(()=>{if($('accountInfo').textContent.includes('verificare rol'))$('accountInfo').textContent=u.email+' · serverul nu răspunde la verificare';},8000);let r=await http('POST',c.url+'/rest/v1/rpc/is_admin_email',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));loadLog('Răspuns rol: '+r.code+' '+r.text);let isAdmin=JSON.parse(r.text)===true;if(r.code>=300)throw new Error('HTTP '+r.code+' '+r.text);user().role=isAdmin?'admin':'user';persist();$('adminTab').classList.toggle('hidden',!isAdmin);document.body.classList.toggle('isAdmin',isAdmin);$('accountInfo').textContent=u.email+' · '+(isAdmin?'Administrator':'Utilizator');}catch(e){$('adminTab').classList.add('hidden');$('accountInfo').textContent=(user()?user().email:'')+' · verificare rol eșuată: '+e.message;}}
+function adminPairCode(){$('admMsg').textContent='Codul se generează din contul de admin Supabase pentru seria '+val('admSerial');}
+function adminSaveDevice(){$('admMsg').textContent='Configurare pregătită pentru '+val('admEmail')+' / '+val('admVin');}
+const APP_VERSION='20.8';
+function loadLog(t){let el=document.getElementById('loadLog');if(el)el.textContent+=t+'\n';let d=document.getElementById('debugBox');if(d)d.textContent=el?el.textContent:t;}
+
+
+let rtWs=null,rtRef=0,rtBeat=null;
+function startRealtime(){try{
+ if(rtWs&&(rtWs.readyState===0||rtWs.readyState===1))return;
+ let c=cloud(),t=localStorage.getItem('sbToken');if(!t)return;
+ let url=c.url.replace('https://','wss://')+'/realtime/v1/websocket?apikey='+c.key+'&vsn=1.0.0';
+ rtWs=new WebSocket(url);
+ rtWs.onopen=()=>{loadLog('Realtime conectat');
+  rtWs.send(JSON.stringify({topic:'realtime:public:telemetry',event:'phx_join',
+   payload:{config:{broadcast:{self:false},presence:{key:''},
+    postgres_changes:[{event:'INSERT',schema:'public',table:'telemetry'}]},
+    access_token:t},ref:String(++rtRef)}));
+  clearInterval(rtBeat);
+  rtBeat=setInterval(()=>{if(rtWs&&rtWs.readyState===1)
+   rtWs.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++rtRef)}));},25000);};
+ rtWs.onmessage=async ev=>{try{let m=JSON.parse(ev.data);
+  if(m.event==='postgres_changes'&&m.payload&&m.payload.data&&m.payload.data.record){
+   let rec=m.payload.data.record;
+   if(car()&&rec.vehicle_id===car().id){
+    loadLog('Update Realtime primit instant, actualizez');
+    await fetchModuleData(false);saveWidgetData();}}
+ }catch(e){}};
+ rtWs.onclose=()=>{loadLog('Realtime deconectat, reconectez in 5s');clearInterval(rtBeat);
+  setTimeout(startRealtime,5000);};
+ rtWs.onerror=()=>{try{rtWs.close();}catch(e){}};
+}catch(e){loadLog('Realtime eroare: '+e.message);}}
+let liveTimer=null,lastLiveTs='';
+function startLiveUpdates(){if(liveTimer)return;
+ liveTimer=setInterval(async()=>{try{
+  if(document.hidden||!user()||!car())return;
+  let c=cloud(),t=localStorage.getItem('sbToken');if(!t)return;
+  let r=await http('GET',c.url+'/rest/v1/telemetry?select=recorded_at&vehicle_id=eq.'+car().id+'&order=recorded_at.desc&limit=1','',null,sbHeaders(c,t));
+  let rows=JSON.parse(r.text||'[]');
+  if(rows.length&&rows[0].recorded_at!==lastLiveTs){
+   let first=!lastLiveTs;lastLiveTs=rows[0].recorded_at;
+   if(!first){loadLog('Update live primit de la modul, actualizez automat');await fetchModuleData(false);saveWidgetData();}
+  }
+ }catch(e){}},4000);}
+
+// Push FCM: tokenul nativ se inregistreaza in Supabase (push_tokens) dupa login.
+let _pushRegistered='';
+async function registerPushToken(tok){
+ try{
+  if(!tok&&window.Android&&Android.getPushToken)tok=Android.getPushToken();
+  if(!tok||tok===_pushRegistered)return;
+  let c=cloud(),t=await authToken();if(!t)return;
+  let ur=await http('GET',c.url+'/auth/v1/user','',null,sbHeaders(c,t));
+  let uid=JSON.parse(ur.text||'{}').id;if(!uid)return;
+  let r=await http('POST',c.url+'/rest/v1/push_tokens?on_conflict=token',
+    JSON.stringify({user_id:uid,token:tok,platform:'android',updated_at:new Date().toISOString()}),
+    'application/json',sbHeaders(c,t)+'\nPrefer: resolution=merge-duplicates');
+  loadLog('push_tokens: '+r.code);
+  if(r.code<300)_pushRegistered=tok;
+ }catch(e){loadLog('push_tokens eroare: '+e.message);}
+}
+window.onPushToken=function(tok){registerPushToken(tok);};
+
+async function enter(){let ov=document.getElementById('loading');let firstEnter=!localStorage.getItem('enteredOnce')&&location.search.indexOf('widgetRefresh')<0;if(firstEnter){ov.classList.remove('hidden');localStorage.setItem('enteredOnce','1');}let ll=document.getElementById('loadLog');if(ll)ll.textContent='';$('auth').classList.remove('active');$('nav').classList.remove('hidden');show('home',document.querySelectorAll('nav button')[0]);try{await Promise.all([checkAdmin(),checkPlan()]);}catch(e){}try{render();}catch(e){let d=document.getElementById('debugBox');if(d)d.textContent='EROARE render: '+e.message;}loadAccount();await syncCars();await checkModulePaired();await fetchModuleData();saveWidgetData();startRealtime();startLiveUpdates();setInterval(()=>{checkPlan();},5000);registerPushToken();fetchNotifications(false).then(()=>setInterval(()=>fetchNotifications(true),15000));ov.classList.add('hidden');}
+function logout(){db.session=null;persist();location.reload();}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.body.classList.toggle('onHome',id==='home');window.scrollTo(0,0);setTimeout(()=>map&&map.invalidateSize(),80);}
+function renderObd(c){let errs=c.errors||c.obdErrors||[];let t=$('statusTitle'),box=$('obdErrors'),card=$('errorsCard'),body=$('errorsBody');let sev=e=>{let x=((e.severity||'')+' '+(e.text||e.description||e||'')).toLowerCase();if(/crit|sever|pericol|fran|airbag|srs|abs|dsc|presiune ulei|supraincalz/.test(x))return'crit';if(/warn|aten|defect|eroare/.test(x))return'warn';return'warn';};if(errs.length){t.innerHTML='NECESITĂ<br>ATENȚIE';t.classList.add('warn');box.classList.add('hidden');let worst=errs.some(e=>sev(e)==='crit')?'errCrit':'errWarn';card.className='card '+worst;body.innerHTML='<p><b>'+(worst==='errCrit'?'🔴':'🟠')+' '+errs.length+' eroare/erori detectate</b></p>'+errs.map(e=>'<div class="errItem '+sev(e)+'">'+(typeof e==='string'?e:(e.code?'<b>'+e.code+'</b> — ':'')+(e.text||e.description||''))+'</div>').join('');}else if(c.batteryV!=null&&c.batteryV<12.2){t.innerHTML='BATERIE<br>SLABĂ';t.classList.add('crit');box.classList.add('hidden');card.className='card errCrit';body.innerHTML='<div class="errItem crit">🔋 Baterie slabă — '+c.batteryV+' V. Mașina nu mai este trezită, ca să nu rămâi fără curent de pornire.</div>';}else{t.innerHTML='TOTUL<br>E OK';t.classList.remove('warn');t.classList.remove('crit');box.classList.add('hidden');card.className='card';body.innerHTML='<p class="muted">✅ Nicio eroare. Mașina este curată.</p>';}}
+function seriesOf(m){m=(m||'').toUpperCase();if(/E36|E46|E90|E91|E92|E93|F30|F31|F32|F33|F34|F36|\b3\d\d[DI]?\b|SERIA 3/.test(m))return 'Seria 3';if(/E39|E60|E61|F10|F11|F07|\b5\d\d[DI]?\b|SERIA 5/.test(m))return 'Seria 5';if(/E38|E65|E66|F01|F02/.test(m))return 'Seria 7';if(/E53|E70|E71|F15|F16|F25|F26|F48/.test(m))return 'Seria X';if(/E81|E82|E87|E88|F20|F21|F22|F23/.test(m))return 'Seria 1';if(/E63|E64|F06|F12|F13/.test(m))return 'Seria 6';return 'BMW';}
+window.addEventListener('scroll',()=>{let y=window.scrollY||0;let ph=document.getElementById('carPhoto');if(ph)ph.style.opacity=Math.max(0,1-y/320);},{passive:true});
+function render(){setTimeout(translateDom,0);let c=car();let u0=user();$('accountInfo').textContent=u0?(u0.email+(u0.role?' · '+(u0.role==='admin'?'Administrator':'Utilizator'):'')+(u0.plan?' · '+(u0.plan==='premium'?'Premium':'Standard'):'')):'';if(!c){let u=user();if(u&&u.cars&&u.cars.length){u.selected=u.cars[0].id;c=u.cars[0];}else{$('carList').innerHTML='<p class="muted">Nicio mașină în garaj. Adaugă una cu + Mașină.</p>';return;}}c.model=c.model||'BMW E91 Seria 3 Touring';c.colorHex=c.colorHex||'#111111';c.colorName=c.colorName||'Schwarz II';c.bodyType=bodyFor(c.model);$('carNameTop').textContent=seriesOf(c.model);$('carSub').textContent=((c.vin||'').toUpperCase())+' · '+c.model+' · '+(c.colorName||'');let _img=modelImage(c);if($('carPhoto').dataset.img!==_img){$('carPhoto').dataset.img=_img;$('carPhoto').innerHTML='<img src="'+_img+'" alt="'+c.model+'"><div class="tint" style="background:'+(c.colorHex||'#111')+'"></div>';}renderObd(c);$('fuel').textContent=c.fuel||'—';$('range').textContent=c.range||'—';$('fuelBar').style.width=(c.fuel||0)+'%';
+$('carList').innerHTML=cars().map(x=>'<div class="carItem"><img src="'+modelImage(x)+'" style="width:96px;height:58px;object-fit:cover;border-radius:14px"><div><b>'+x.model+'</b><div class="muted small">'+(x.plate||'')+' · '+(x.colorName||'culoare necunoscută')+'</div>'+vinDetailsHtml(x)+'</div><button onclick="selectCar(\''+x.id+'\')">'+(c.id===x.id?'Selectată':'Alege')+'</button><button class="danger" style="width:auto" onclick="askDeleteCar(\''+x.id+'\')">Șterge</button></div>').join('');
+fillForm(c);setPos(last,'demo / ultima poziție');}
+function selectCar(id){user().selected=id;persist();render();checkPlan();checkModulePaired();show('home',document.querySelectorAll('nav button')[0]);fetchModuleData(false);}
+function fillForm(c){}
+function openAddCar(){$('fVin').value='';$('vinDetected').textContent='';$('carMsg').textContent='';$('addCarModal').classList.remove('hidden');setTimeout(()=>$('fVin').focus(),60);}
+function openPair(){$('fPairCode').value='';$('pairMsg').textContent='';$('pairModal').classList.remove('hidden');setTimeout(()=>$('fPairCode').focus(),60);}
+function closeModal(id){$(id).classList.add('hidden');}
+const VIN_CODES={UX11:'E91 320d Touring',UX31:'E91 325d Touring',UX51:'E91 330d Touring',VA11:'E90 320d',VA31:'E90 325d',VA51:'E90 330d',WB11:'E92 320d Coupe',WL11:'E93 320d Cabrio',NC11:'E60 520d',NC31:'E60 525d',NC51:'E60 530d',PX11:'E61 520d Touring',PX31:'E61 525d Touring',PX51:'E61 530d Touring',FW11:'F10 520d',FW31:'F10 525d',FW51:'F10 530d',MX11:'F11 520d Touring',MX51:'F11 530d Touring','3D11':'F30 320d','3D51':'F30 330d','3K11':'F31 320d Touring','3K51':'F31 330d Touring',FB11:'E53 X5 3.0d',FF01:'E53 X5 3.0d',VY11:'E83 X3 2.0d',WY31:'E70 X5 3.0d',ZW01:'E71 X6 35d',KG11:'F15 X5 25d',KS41:'F15 X5 30d',UG11:'E87 120d',UF11:'E81 118d',VC11:'E46 320d',AY71:'E46 320d Touring',DL11:'E39 525d',DL71:'E39 530d',GE11:'E38 730d',GH61:'E65 730d',EA11:'E63 630i',EH11:'E64 630i Cabrio',BU11:'E85 Z4 2.5i',LM11:'E89 Z4 23i'};
+
+const VIN_YEARS={A:2010,B:2011,C:2012,D:2013,E:2014,F:2015,G:2016,H:2017,J:2018,K:2019,L:2020,M:2021,N:2022,P:2023,R:2024,S:2025,T:2026,V:2027,W:2028,X:2029,Y:2030,1:2001,2:2002,3:2003,4:2004,5:2005,6:2006,7:2007,8:2008,9:2009};
+const VIN_PLANTS={A:'München',B:'Berlin',C:'Dingolfing',D:'Dingolfing',E:'Regensburg',F:'München',G:'Graz',J:'Regensburg',K:'München',L:'Spartanburg',M:'München',N:'Rosslyn',P:'Regensburg',R:'Graz',S:'Spartanburg',T:'Leipzig',U:'Spartanburg',V:'Leipzig',W:'Graz',X:'Spartanburg',Y:'Dingolfing',Z:'München'};
+function verifyVinLocal(vin){
+ let errors=[];
+ if(vin.length!==17)errors.push('VIN-ul trebuie să aibă 17 caractere');
+ if(/[IOQ]/.test(vin))errors.push('VIN-ul nu poate conține literele I, O, Q');
+ if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin))errors.push('Caractere invalide în VIN');
+ let wmi=vin.slice(0,3);
+ const bmwWmi={WBA:'BMW',WBS:'BMW M',WBY:'BMW i',WBX:'BMW X (Spartanburg)',WUA:'BMW M','4US':'BMW (SUA)','5UX':'BMW X (SUA)','5YM':'BMW M (SUA)',X4X:'BMW (Kaliningrad)'};
+ let make=bmwWmi[wmi]||'';
+ if(!make)errors.push('Prefixul '+wmi+' nu este un VIN BMW cunoscut');
+ let code=vin.slice(3,7),model=VIN_CODES[code]?'BMW '+VIN_CODES[code]:'';
+ if(!model){let c4=vin.slice(3,5);for(let k in VIN_CODES)if(k.slice(0,2)===c4){model='BMW '+VIN_CODES[k].split(' ')[0];break;}}
+ let year=VIN_YEARS[vin[9]]||'',plant=VIN_PLANTS[vin[10]]||'',serial=vin.slice(11);
+ let chassis=model?model.split(' ')[1]:'';
+ let engine='';let mm=model.match(/(\d{3}[di]|X[1356]|\d\.\dd)/);if(mm)engine=mm[1];
+ return {valid:errors.length===0,errors:errors,make:make,model:model,chassis:chassis,model_code:code,
+  model_year:year,production_plant:plant,plant_code:vin[10],serial:serial,engine:engine,source:'local'};}
+function decodeVinLocal(vin){let code=vin.slice(3,7);if(VIN_CODES[code])return 'BMW '+VIN_CODES[code];let c4=vin.slice(3,5);for(let k in VIN_CODES)if(k.slice(0,2)===c4)return 'BMW '+VIN_CODES[k].split(' ')[0];return '';}
+async function decodeVin(vin){let local=decodeVinLocal(vin);if(local)return local;
+ try{let r=await http('GET','https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+vin+'?format=json','',null,{});let j=JSON.parse(r.text);let v=j.Results&&j.Results[0];if(v&&(v.Model||v.Series)){let m=('BMW '+(v.Series||'')+' '+(v.Model||'')).trim().replace(/\s+/g,' ');if(v.ModelYear)m+=' '+v.ModelYear;return m;}}catch(e){}
+ return '';}
+let vinTimer=null;
+function vinPreview(){let vin=val('fVin').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(vin.length<17){$('vinDetected').textContent=vin.length?('VIN: '+vin.length+'/17 caractere'):'';return;}
+ let v=verifyVinLocal(vin);
+ if(!v.valid){$('vinDetected').textContent='⚠️ '+v.errors.join('. ');return;}
+ $('vinDetected').innerHTML='✅ VIN valid'+(v.model?' · <b>'+v.model+'</b>':'')+(v.model_year?' · an model '+v.model_year:'')+(v.production_plant?' · fabrică '+v.production_plant:'')+(v.engine?' · motor '+v.engine:'');}
+
+function colorHexFromName(n){n=(n||'').toLowerCase();
+ const map=[[/schwarz|black|carbon.*schwarz/,'#0a0a0a'],[/sapphire|black sapphire/,'#10141c'],[/alpinweiss|alpine white|weiss|white/,'#f2f2f2'],[/mineralweiss|mineral white/,'#e8e6df'],[/silber|silver|titan/,'#c0c4c8'],[/grau|grey|gray|graphit|sophisto/,'#5a5e63'],[/space grau|space grey/,'#6b7076'],[/blau|blue|estoril|le mans|monte carlo|mediterran|tiefsee|imperial/,'#1c3f77'],[/rot|red|melbourne|imola|karmesin|vermillion/,'#8f1620'],[/gruen|grün|green|oxford|tasman/,'#1e4634'],[/braun|brown|havanna|marrakesch|bronze/,'#5a4030'],[/beige|champagne|gold|platinum/,'#c9b896'],[/orange|sakhir|valencia/,'#c75b16'],[/gelb|yellow|dakar|phoenix/,'#d9b51f'],[/violett|purple|techno/,'#3d2b56'],[/sparkling|space/,'#7a7f85']];
+ for(let [re,hex] of map)if(re.test(n))return hex;return '#111111';}
+function stripTags(h){let d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ');}
+function pickField(txt,labels){for(let L of labels){let m=txt.match(new RegExp(L+'\\s*[:]?\\s*([^|]{2,80}?)(?=\\s+(?:Production|Engine|Color|Colour|Upholstery|Transmission|Steering|Doors|Plant|Model|Type|Chassis|Drivetrain|Displacement|Power|Market|Series|Body|Fuel|VIN|Vehicle Identification)\\b|$)','i'));if(m&&m[1].trim().length>1)return m[1].trim().replace(/\s+/g,' ');}return '';}
+function httpTimeout(method,url,ms){return Promise.race([http(method,url,'',null,{}),new Promise(res=>setTimeout(()=>res({code:0,text:''}),ms||6000))]);}
+async function fetchVinDetails(vin){
+ let details={source:'',fetched_at:new Date().toISOString()};
+ const urls=['https://www.mdecoder.com/decode/'+vin+'/','https://bimmer.work/query.php?vin='+vin];
+ for(let u of urls){try{let r=await httpTimeout('GET',u,6000);if(r.code>=300||!r.text||r.text.length<500)continue;
+  let txt=stripTags(r.text);
+  details.model=pickField(txt,['Model']);details.type=pickField(txt,['Type']);
+  details.production_date=pickField(txt,['Production Date','Production date','Prod\\. Date']);
+  details.production_plant=pickField(txt,['Production Plant','Plant']);
+  details.engine=pickField(txt,['Engine']);details.transmission=pickField(txt,['Transmission','Gearbox']);
+  details.color=pickField(txt,['Color','Colour','Paint']);
+  details.upholstery=pickField(txt,['Upholstery','Interior']);
+  details.steering=pickField(txt,['Steering']);details.doors=pickField(txt,['Doors']);
+  let codes=[...new Set((txt.match(/\b[0-9][A-Z0-9]{2}\b/g)||[]))];
+  details.option_codes=codes.slice(0,120);
+  if(details.color||details.production_date||details.engine){details.source=u.split('/')[2];return details;}
+ }catch(e){}}
+ try{let r=await httpTimeout('GET','https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+vin+'?format=json',6000);let v=JSON.parse(r.text).Results[0];
+  details.model=('BMW '+(v.Series||'')+' '+(v.Model||'')).trim();details.model_year=v.ModelYear||'';details.engine=v.EngineModel||v.DisplacementL||'';details.fuel=v.FuelTypePrimary||'';details.body=v.BodyClass||'';details.plant=v.PlantCity||'';details.source='nhtsa';}catch(e){}
+ return details;}
+async function fetchTelemetry(manual){return fetchModuleData(manual);}
+function futureRemote(x){showToast('Comenzile Premium vin după ce partea de ascultare e funcțională pe mașină.');}
+function vinDetailsHtml(x){let d=x.vinDetails;if(!d)return '';let rows=[];
+ const add=(k,v)=>{if(v)rows.push('<div class="muted small"><b>'+k+':</b> '+v+'</div>');};
+ add('Producție',d.production_date);add('Fabrică',d.production_plant||d.plant);add('Motor',d.engine);
+ add('Cutie',d.transmission);add('Culoare',d.color);add('Interior',d.upholstery);add('An model',d.model_year);
+ if(d.option_codes&&d.option_codes.length)rows.push('<div class="muted small"><b>Dotări (coduri):</b> '+d.option_codes.join(', ')+'</div>');
+ if(!rows.length)return '';
+ return '<details style="margin-top:6px"><summary class="muted small">Detalii din VIN</summary>'+rows.join('')+'</details>';}
+let pendingCar=null;
+async function vinStep1(){let vin=val('fVin').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(vin.length!==17)return $('carMsg').textContent='VIN-ul trebuie să aibă 17 caractere.';
+ let local=verifyVinLocal(vin);
+ if(!local.valid)return $('carMsg').textContent='⚠️ '+local.errors.join('. ');
+ $('carMsg').textContent='Verific VIN-ul și caut detaliile mașinii…';
+ let model=local.model||await decodeVin(vin)||'BMW';
+ let details={};
+ try{details=await fetchVinDetails(vin);}catch(e){}
+ details=Object.assign({},local,details);
+ if(!details.model)details.model=model;
+ if(!details.production_plant)details.production_plant=local.production_plant;
+ if(!details.model_year)details.model_year=local.model_year;
+ if(!details.engine)details.engine=local.engine;
+ if(details.model&&details.model.length>4&&/BMW/i.test(details.model))model=details.model;
+ pendingCar={vin:vin,model:model,details:details};
+ $('dModel').value=model;
+ $('dYear').value=details.production_date?String(details.production_date).slice(0,4):(details.model_year||'');
+ $('dEngine').value=details.engine||'';
+ $('dPlate').value='';
+ let dc=$('dColor');dc.value='';
+ if(details.color){for(let o of dc.options){if(o.value&&details.color.toLowerCase().indexOf(o.value.split(' ')[0].toLowerCase())>=0){dc.value=o.value;break;}}}
+ let dt=$('dTrans');dt.value='';
+ if(details.transmission){let tr=details.transmission.toLowerCase();dt.value=tr.indexOf('manual')>=0?'Manuală':(tr.indexOf('dct')>=0?'DCT':'Automată');}
+ $('detailsMsg').textContent=details.color?'':'Culoarea nu a venit din vincheck, alege-o manual.';
+ closeModal('addCarModal');$('carDetailsModal').classList.remove('hidden');}
+async function saveCarFinal(){if(!pendingCar)return;
+ let vin=pendingCar.vin,details=pendingCar.details;
+ let model=val('dModel')||pendingCar.model;
+ let colorName=val('dColor')||details.color||'Schwarz II';
+ details.model=model;details.color=colorName;
+ if(val('dYear'))details.production_year=val('dYear');
+ if(val('dEngine'))details.engine=val('dEngine');
+ if(val('dTrans'))details.transmission=val('dTrans');
+ $('detailsMsg').textContent='Salvez mașina…';
+ let c=cloud(),t=await authToken();
+ try{let ur=await http('GET',c.url+'/auth/v1/user','',null,sbHeaders(c,t));let uid=JSON.parse(ur.text).id;
+  let r=await http('POST',c.url+'/rest/v1/vehicles',JSON.stringify({owner_id:uid,model:model,model_source:'vin',vin:vin,plate:val('dPlate')||null,color_name:colorName,color_hex:colorHexFromName(colorName),color_source:'vin',vin_details:details}),'application/json',sbHeaders(c,t)+'\nPrefer: return=representation');
+  if(r.code>=300)throw new Error(r.text);
+  let row=JSON.parse(r.text)[0];
+  closeModal('carDetailsModal');pendingCar=null;await syncCars(true);
+  if(row&&row.id){user().selected=row.id;persist();render();}
+  showToast('Mașina a fost adăugată.');
+  show('home',document.querySelectorAll('nav button')[0]);fetchModuleData(false);
+ }catch(e){$('detailsMsg').textContent='Eroare la salvare: '+e.message;}}
+
+
+let upgradeVehicleId=null;
+function openUpgrade(id){let x=cars().find(c=>c.id===id)||car();if(!x)return;
+ upgradeVehicleId=x.id;$('upgradeCar').textContent=x.model+' · '+(x.vin||'');
+ $('upgradeMsg').textContent='Cererea ajunge la admin pentru validare. Planul se activează după aprobare.';
+ $('upgradeModal').classList.remove('hidden');}
+async function sendUpgrade(){let c=cloud(),t=await authToken();
+ let r=await http('POST',c.url+'/rest/v1/rpc/request_upgrade',
+  JSON.stringify({p_vehicle:upgradeVehicleId,p_plan:$('upgradePlan').value}),'application/json',sbHeaders(c,t));
+ if(r.code<300){closeModal('upgradeModal');showToast('Cerere de upgrade trimisă. Așteaptă validarea adminului.');}
+ else $('upgradeMsg').textContent='Eroare: '+r.text;}
+
+let hasModule=true;
+async function checkModulePaired(){try{let x=car();if(!x)return;
+ let c=cloud(),t=localStorage.getItem('sbToken');
+ let r=await http('POST',c.url+'/rest/v1/rpc/vehicle_has_module',JSON.stringify({p_vehicle:x.id}),'application/json',sbHeaders(c,t));
+ hasModule=JSON.parse(r.text)===true;
+ applyModuleVisibility();
+}catch(e){}}
+function applyModuleVisibility(){
+ let ids=['stateCard','errorsCard'];
+ document.querySelectorAll('#home .card').forEach(el=>{
+  if(el.id==='pairCard')el.classList.toggle('hidden',hasModule);
+  else el.classList.toggle('hidden',!hasModule);});
+ let pb2=$('pairBtnHome');if(pb2)pb2.style.display=hasModule?'none':'';let st=$('statusTitle');if(st)st.style.visibility=hasModule?'visible':'hidden';
+ let conn=$('conn');if(conn&&!hasModule)setConn('Modul neînregistrat','red');}
+async function pairFromHome(){$('fPairCode').value=$('pairCodeHome').value;$('pairHomeMsg').textContent='Înregistrez modulul…';await pairModule();$('pairHomeMsg').textContent=$('pairMsg').textContent;showToast($('pairMsg').textContent);
+ setTimeout(checkModulePaired,1200);}
+function scanPairCode(){if(window.Android&&Android.scanQr)Android.scanQr();else showToast('Scanarea cu camera merge în aplicația Android; aici introdu codul manual.');}
+function scanVin(){if(window.Android&&Android.scanVin)Android.scanVin();else showToast('Scanarea cu camera merge în aplicația Android; aici introdu codul manual.');}
+window.onVinScanned=function(vin){$('fVin').value=vin;vinPreview();showToast('VIN scanat: '+vin);};
+window.onQrScanned=function(code){let c=String(code||'').trim().toUpperCase();let m=c.match(/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/);if(m)c=m[0];if(!$('pairModal').classList.contains('hidden'))$('fPairCode').value=c;$('pairCodeHome').value=c;showToast('Cod scanat: '+c);};
+
+let lastNotifId=+(localStorage.getItem('lastNotifId')||0);let announcedNotifs={};
+async function fetchNotifications(announce){try{let c=cloud(),t=localStorage.getItem('sbToken');if(!t)return[];
+ let r=await http('GET',c.url+'/rest/v1/notifications?select=*&order=created_at.desc&limit=50','',null,sbHeaders(c,t));
+ let rows=JSON.parse(r.text||'[]');if(!Array.isArray(rows))return[];
+ let unread=rows.filter(x=>!x.is_read).length;
+ let b=$('notifBadge');if(b)b.textContent=unread?' '+unread:'';
+ if(announce){rows.filter(x=>!x.is_read&&!announcedNotifs[x.id]).reverse().forEach(x=>{announcedNotifs[x.id]=1;
+   try{Android.notify(x.title,x.body||'');}catch(e){}});}
+ if(!announce)rows.forEach(x=>announcedNotifs[x.id]=1);
+ if(rows.length){lastNotifId=Math.max(lastNotifId,rows[0].id);localStorage.setItem('lastNotifId',lastNotifId);}
+ return rows;}catch(e){return[];}}
+async function openNotifications(){let rows=await fetchNotifications(false);
+ $('notifList').innerHTML=rows.map(x=>'<div style="padding:10px 0;border-bottom:1px solid var(--border);opacity:'+(x.is_read?'.65':'1')+'"><b>'+x.title+'</b><br>'+(x.body||'')+'<br><small class="muted">'+new Date(x.created_at).toLocaleString('ro-RO')+'</small></div>').join('')||'<p class="muted">Nicio notificare.</p>';
+ $('notifModal').classList.remove('hidden');}
+async function deleteNotifs(){let c=cloud(),t=await authToken();
+ await http('DELETE',c.url+'/rest/v1/notifications?id=gt.0','',null,sbHeaders(c,t));
+ $('notifList').innerHTML='<p class="muted">Nicio notificare.</p>';fetchNotifications(false);}
+async function markNotifsRead(){let c=cloud(),t=await authToken();
+ await http('PATCH',c.url+'/rest/v1/notifications?is_read=eq.false',JSON.stringify({is_read:true}),'application/json',sbHeaders(c,t));
+ fetchNotifications(false);closeModal('notifModal');}
+let pendingDeleteId=null;let toastTimer=null;function showToast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);}
+function askDeleteCar(id){let x=cars().find(c=>c.id===id);if(!x)return;
+ pendingDeleteId=id;
+ if(window.Android&&Android.authenticate)Android.authenticate('delCar','Șterge mașina');
+ else authResult('delCar',confirm('Ștergi definitiv mașina din cont?'));}
+async function authResult(id,ok){if(id!=='delCar')return;
+ if(!ok){pendingDeleteId=null;showToast('Verificare eșuată sau anulată. Mașina nu a fost ștearsă.');return;}
+ let vid=pendingDeleteId;pendingDeleteId=null;if(!vid)return;
+ let c=cloud(),t=await authToken();
+ try{
+  await http('DELETE',c.url+'/rest/v1/telemetry?vehicle_id=eq.'+vid,'',null,sbHeaders(c,t));
+  await http('DELETE',c.url+'/rest/v1/commands?vehicle_id=eq.'+vid,'',null,sbHeaders(c,t));
+  let r=await http('DELETE',c.url+'/rest/v1/vehicles?id=eq.'+vid,'',null,sbHeaders(c,t));
+  if(r.code>=300)throw new Error(r.text);
+  await syncCars(true);render();saveWidgetData();
+  showToast('Mașina a fost ștearsă din cont.');
+ }catch(e){showToast('Eroare la ștergere: '+e.message);}}
+async function pairModule(){let code=val('fPairCode').toUpperCase().trim();let c=car();
+ if(code.replace(/[^A-Z0-9]/g,'').length<8)return $('pairMsg').textContent='Introdu codul de împerechere din pachetul modulului.';
+ if(!c||!c.vin)return $('pairMsg').textContent='Mașina selectată nu are VIN. Adaug-o din Garaj cu VIN-ul ei.';
+ $('pairMsg').textContent='Împerechez modulul cu '+c.model+'…';
+ let cl=cloud(),t=await authToken();
+ try{let r=await http('POST',cl.url+'/rest/v1/rpc/pair_vehicle',JSON.stringify({p_vin:c.vin,p_code:code}),'application/json',sbHeaders(cl,t));
+  loadLog('pair_vehicle: '+r.code+' '+r.text);
+  if(r.code>=300){let m='';try{m=JSON.parse(r.text).message||r.text;}catch(e){m=r.text;}throw new Error(m);}
+  $('pairMsg').textContent='Modul împerecheat cu mașina.';
+  setTimeout(()=>{closeModal('pairModal');fetchModuleData(true);},900);
+ }catch(e){$('pairMsg').textContent='Împerechere eșuată: '+e.message;}}
+async function saveWidgetData(){try{if(!window.Android||!Android.saveWidget)return;let c=cloud(),t=await authToken();let out=[];let en=localStorage.getItem('lang')==='en';for(let car of cars()){let info=en?'Module disconnected':'Modul deconectat',upd='',bat=null,fuel=null,range=null,state='',locked=-1;try{let r=await http('GET',c.url+'/rest/v1/telemetry?select=battery_v,speed_kmh,fuel_percent,range_km,recorded_at,doors,raw&vehicle_id=eq.'+car.id+'&order=recorded_at.desc&limit=1','',null,sbHeaders(c,t));let rows=JSON.parse(r.text||'[]');if(rows.length){let td=rows[0];bat=td.battery_v;fuel=td.fuel_percent;range=td.range_km;state=(td.speed_kmh||0)>3?(en?'Moving':'În mișcare'):(en?'Parked':'Parcată');let raw=td.raw||{},doors=td.doors||raw.doors||{};let anyOpen=doors.drv||doors.pas||doors.rl||doors.rr||doors.trunk||doors.hood;locked=anyOpen?-2:(raw.lock===1?1:raw.lock===0?0:-1);info='🔋 '+(bat!=null?bat+' V':'—')+' · ⛽ '+(fuel!=null?fuel+'%':'—')+(range?' ('+range+' km)':'')+' · '+state;upd=new Date(td.recorded_at).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}}catch(e){}out.push({id:car.id,model:car.model,img:modelImage(car),info:info,updated:upd,bat:bat,fuel:fuel,range:range,state:state,locked:locked,status:(info.indexOf('deconectat')>=0||info.indexOf('disconnected')>=0)?(en?'MODULE\nDISCONNECTED':'MODUL\nDECONECTAT'):(en?'ALL\nGOOD':'TOTUL\nE OK')});}if(Android.saveWidgetCreds)Android.saveWidgetCreds(c.url,c.key,t,localStorage.getItem('lang')||'ro');Android.saveWidget(JSON.stringify(out));}catch(e){}}
+async function syncCars(light){let c=cloud(),t=await authToken();if(!c.url||!c.key||!t||!user())return;try{let vr=await http('GET',c.url+'/rest/v1/vehicles?select=id,model,color_name,color_hex,vin,plate,vin_details','',null,sbHeaders(c,t));let rows=JSON.parse(vr.text||'[]');loadLog('Garaj din DB: '+vr.code+' '+(Array.isArray(rows)?rows.length+' mașini':vr.text));let gm=$('garageMsg');if(gm)gm.textContent=Array.isArray(rows)?'':'Eroare sincronizare garaj ('+vr.code+'). Sesiunea poate fi expirata: deconecteaza-te si intra din nou.';if(Array.isArray(rows)){let u=user(),sel=u.selected;u.cars=rows.map(r=>({id:r.id,model:r.model,vin:r.vin||'',plate:r.plate||'',colorName:r.color_name||'',colorHex:r.color_hex||'#111111',vinDetails:r.vin_details||null,fuel:0,range:0}));if(u.cars.length&&!u.cars.find(x=>x.id===sel)){let e91=u.cars.find(x=>/E91/.test(x.model));u.selected=(e91||u.cars[0]).id;}persist();render();if(!light){fetchTelemetry(false);saveWidgetData();}}}catch(e){}}
+function setApn(){let c='803'+pw()+' '+val('apn');if(val('apnuser'))c+=' '+val('apnuser')+' '+val('apnpass');smsCmd(c);}
+function openMaps(){let u='https://maps.google.com/?q='+last.lat+','+last.lon;if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank');}
+function initMap(){map=L.map('map').setView([last.lat,last.lon],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);marker=L.marker([last.lat,last.lon]).addTo(map);}
+function setPos(p,src){last=p;$('speed').textContent=Math.round((p.speed||0)*1.852)+' km/h';$('state').textContent=(p.speed||0)>1?'În mișcare':'Parcată';$('coords').textContent=p.lat.toFixed(6)+', '+p.lon.toFixed(6)+' · '+src;let a=p.attributes||{};$('bat').textContent=a.batteryLevel!==undefined?a.batteryLevel+'%':'—';if(marker){marker.setLatLng([p.lat,p.lon]);map.setView([p.lat,p.lon],15);}}
+const CATALOG=[['BMW E36 Seria 3 Sedan','sedan'],['BMW E36 Seria 3 Touring','wagon'],['BMW E38 Seria 7','sedan'],['BMW E39 Seria 5 Sedan','sedan'],['BMW E39 Seria 5 Touring','wagon'],['BMW E46 Seria 3 Sedan','sedan'],['BMW E46 Seria 3 Touring','wagon'],['BMW E46 Seria 3 Coupe','sedan'],['BMW E53 X5','suv'],['BMW E60 Seria 5 Sedan','sedan'],['BMW E61 Seria 5 Touring','wagon'],['BMW E63 Seria 6 Coupe','sedan'],['BMW E64 Seria 6 Cabrio','sedan'],['BMW E65 Seria 7','sedan'],['BMW E70 X5','suv'],['BMW E71 X6','suv'],['BMW E81 Seria 1','hatch'],['BMW E82 Seria 1 Coupe','sedan'],['BMW E83 X3','suv'],['BMW E84 X1','suv'],['BMW E85 Z4','sedan'],['BMW E87 Seria 1','hatch'],['BMW E88 Seria 1 Cabrio','sedan'],['BMW E89 Z4','sedan'],['BMW E90 Seria 3 Sedan','sedan'],['BMW E91 Seria 3 Touring','wagon'],['BMW E92 Seria 3 Coupe','sedan'],['BMW E93 Seria 3 Cabrio','sedan'],['BMW F01 Seria 7','sedan'],['BMW F02 Seria 7 L','sedan'],['BMW F06 Seria 6 Gran Coupe','sedan'],['BMW F07 Seria 5 GT','hatch'],['BMW F10 Seria 5 Sedan','sedan'],['BMW F11 Seria 5 Touring','wagon'],['BMW F12 Seria 6 Cabrio','sedan'],['BMW F13 Seria 6 Coupe','sedan'],['BMW F15 X5','suv'],['BMW F16 X6','suv'],['BMW F20 Seria 1','hatch'],['BMW F21 Seria 1','hatch'],['BMW F22 Seria 2 Coupe','sedan'],['BMW F23 Seria 2 Cabrio','sedan'],['BMW F25 X3','suv'],['BMW F26 X4','suv'],['BMW F30 Seria 3 Sedan','sedan'],['BMW F31 Seria 3 Touring','wagon'],['BMW F32 Seria 4 Coupe','sedan'],['BMW F33 Seria 4 Cabrio','sedan'],['BMW F34 Seria 3 GT','hatch'],['BMW F36 Seria 4 Gran Coupe','sedan'],['BMW F45 Seria 2 Active Tourer','hatch'],['BMW F46 Seria 2 Gran Tourer','wagon'],['BMW F48 X1','suv'],['BMW F80 M3','sedan'],['BMW F82 M4 Coupe','sedan'],['BMW F83 M4 Cabrio','sedan'],['BMW F85 X5 M','suv'],['BMW F86 X6 M','suv'],['Alt BMW E/F','sedan']];
+function bodyFor(model){let m=CATALOG.find(x=>x[0]===model);if(m)return m[1];let t=(model||'').toLowerCase();if(/touring|variant|avant|estate|combi|wagon|jogger|st\b/.test(t))return'wagon';if(/x1|x3|x5|tiguan|touareg|q5|glc|kodiaq|duster|captur|3008|kuga|rav4|tucson|sportage|qashqai|cx-5|suv/.test(t))return'suv';if(/golf|polo|a3|fabia|sandero|clio|208|focus|astra|corolla|i30|ceed|leon|hatch/.test(t))return'hatch';return'sedan';}
+function modelImage(c){let m=(c.model||'').toUpperCase().match(/\b([EF]\d\d)\b/);let known={E36:1,E38:1,E39:1,E46:1,E53:1,E60:1,E61:1,E63:1,E64:1,E65:1,E70:1,E71:1,E81:1,E82:1,E83:1,E84:1,E85:1,E87:1,E88:1,E89:1,E90:1,E91:1,E92:1,E93:1,F01:1,F02:1,F06:1,F07:1,F10:1,F11:1,F12:1,F13:1,F15:1,F16:1,F20:1,F21:1,F22:1,F23:1,F25:1,F26:1,F30:1,F31:1,F32:1,F33:1,F34:1,F36:1,F45:1,F46:1,F48:1,F80:1,F82:1,F83:1,F85:1,F86:1};if(m&&known[m[1]])return'https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/models/'+m[1].toLowerCase()+'.webp';return'https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/models/e60.webp';}
+function carImage(c){let body=c.bodyType||bodyFor(c.model),col=c.colorHex||'#111111';let roof={sedan:'M150 150 L225 92 Q240 80 285 80 L390 80 Q430 82 470 118 L520 150',wagon:'M145 150 L215 88 Q230 76 275 76 L565 76 Q605 78 630 112 L650 150',hatch:'M155 150 L225 92 Q245 78 300 78 L430 78 Q480 82 515 125 L535 150',suv:'M140 155 L185 82 Q195 66 235 64 L505 64 Q550 66 580 105 L605 155'}[body];
+let glass={sedan:'M235 142 L285 96 L380 96 L455 142 Z',wagon:'M230 140 L282 92 L560 92 L612 140 Z',hatch:'M240 140 L292 94 L425 94 L490 140 Z',suv:'M205 145 L245 84 L500 84 L555 145 Z'}[body];
+let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".38"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs><ellipse cx="360" cy="248" rx="300" ry="24" fill="#000" opacity=".45"/><path d="${roof} L650 165 Q680 175 678 205 L672 228 Q668 240 645 240 L600 240 A58 58 0 0 0 485 240 L255 240 A58 58 0 0 0 140 240 L78 240 Q48 238 48 210 L58 178 Q64 158 105 152 Z" fill="url(#g)" stroke="#ffffff33" stroke-width="3"/><path d="${glass}" fill="#a9c7de" opacity=".82"/><path d="M360 92 L360 145" stroke="#111" stroke-width="8" opacity=".55"/><circle cx="198" cy="238" r="48" fill="#090909"/><circle cx="542" cy="238" r="48" fill="#090909"/><circle cx="198" cy="238" r="25" fill="#c9d1d9"/><circle cx="542" cy="238" r="25" fill="#c9d1d9"/><path d="M62 190 L119.284 L112 202 L60 205 Z" fill="#ffe9a8"/><path d="M635 184 L672 192 L670 208 L632 202 Z" fill="#ff3344"/><rect x="285" y="170" width="42" height="8" rx="4" fill="#fff" opacity=".55"/><rect x="405" y="170" width="42" height="8" rx="4" fill="#fff" opacity=".55"/></svg>`;
+return svg;}
+function catalogChanged(){let v=$('fCatalog').value;if(v&&v!=='Alt BMW E/F')$('fModel').value=v;}
+const TABS=['home','commands','settings'];let touchX=null,touchY=null;
+document.addEventListener('touchstart',e=>{if(e.target.closest('#map,input,select,textarea,nav'))return;touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{if(touchX===null)return;let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;touchX=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.4)return;let cur=TABS.findIndex(id=>$(id).classList.contains('active'));let next=Math.max(0,Math.min(TABS.length-1,cur+(dx<0?1:-1)));if(next!==cur)show(TABS[next],document.querySelectorAll('nav button')[next]);},{passive:true});
+
+window.addEventListener('error',e=>{try{let c=cloud();fetch(c.url+'/rest/v1/app_errors',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify({email:(user()||{}).email||null,app_version:APP_VERSION,platform:'pwa',message:String(e.message||e.error||'eroare'),stack:String((e.error&&e.error.stack)||'')})});}catch(x){}});
+window.addEventListener('unhandledrejection',e=>{try{let c=cloud();fetch(c.url+'/rest/v1/app_errors',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify({email:(user()||{}).email||null,app_version:APP_VERSION,platform:'pwa',message:'Promise: '+String(e.reason&&e.reason.message||e.reason),stack:String((e.reason&&e.reason.stack)||'')})});}catch(x){}});
+
+async function claimWatch(){let code=val('watchCode').replace(/[^0-9]/g,'');
+ if(code.length!==6)return $('watchMsg').textContent='Introdu codul de 6 cifre de pe ceas.';
+ $('watchMsg').textContent='Leg ceasul…';
+ try{let c=cloud(),t=await authToken();
+  let r=await http('POST',c.url+'/rest/v1/rpc/watch_claim_code',JSON.stringify({p_code:code}),'application/json',sbHeaders(c,t));
+  loadLog('watch_claim_code: '+r.code+' '+r.text);
+  if(r.code>=300){let m='';try{m=JSON.parse(r.text).message||r.text;}catch(e){m=r.text;}throw new Error(m);}
+  $('watchMsg').textContent='✅ Ceas legat de contul tău. Datele apar pe ceas în câteva secunde.';
+  showToast('Ceas legat');
+ }catch(e){$('watchMsg').textContent='Eșuat: '+e.message;}}
+localStorage.setItem('appVersion',APP_VERSION);if(localStorage.getItem('rememberMe')==='0'){db.session=null;}let re=localStorage.getItem('rememberEmail');if(re)$('email').value=re;
+let ptrY=null,ptrDy=0;
+document.addEventListener('touchstart',e=>{if(window.scrollY<=0)ptrY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchmove',e=>{if(ptrY===null)return;ptrDy=e.touches[0].clientY-ptrY;let el=document.getElementById('ptr');if(ptrDy>10){el.style.top=Math.min(70,ptrDy-44)+'px';el.style.transform='translateX(-50%) rotate('+Math.min(360,ptrDy*3)+'deg)';}},{passive:true});
+document.addEventListener('touchend',async()=>{let el=document.getElementById('ptr');if(ptrDy>85){el.style.top='18px';el.style.transform='translateX(-50%)';el.classList.add('spin');let pg=document.querySelector('.page.active');let pid=pg?pg.id:'home';loadLog('Refresh manual pagina: '+pid);try{
+if(pid==='home'){await fetchModuleData(true);}
+else if(pid==='garage'){await syncCars(true);}
+else if(pid==='commands'){await fetchTelemetry(false);render();}
+else if(pid==='settings'){await Promise.all([checkPlan(),loadAccount()]);render();}
+else if(pid==='admin'||pid==='debug'){await checkAdmin();render();}
+}catch(e){} }el.classList.remove('spin');el.style.top='-54px';ptrY=null;ptrDy=0;},{passive:true});
+
+let simTimer=null;
+async function simSend(){let c=cloud(),t=await authToken();
+ let vr=await http('GET',c.url+'/rest/v1/vehicles?select=id','',null,sbHeaders(c,t));
+ let vs=JSON.parse(vr.text||'[]');if(!vs.length){$('simStatus').textContent='Nu ai mașină în baza de date.';return;}
+ let errs=[];if($('simErr1').checked)errs.push({code:'CC-ID 31',text:'Nivel scăzut lichid de parbriz',severity:'warn'});
+ if($('simErr2').checked)errs.push({code:'CC-ID 27',text:'Nivel scăzut ulei motor',severity:'warn'});
+ let fuel=+val('simFuel');
+ let r=await http('POST',c.url+'/rest/v1/rpc/sim_telemetry',JSON.stringify({p_vehicle:vs[0].id,p_fuel:fuel,p_range:Math.round(fuel*8.6),p_battery:+val('simBat'),p_speed:+val('simSpd'),p_errors:errs}),'application/json',sbHeaders(c,t));
+ $('simStatus').textContent=r.code<300?'Mesaj ESP trimis la '+new Date().toLocaleTimeString('ro-RO'):'Eroare: '+r.text;
+ if(r.code<300)fetchModuleData();}
+
+async function simPong(){let c=cloud(),t=await authToken();
+ let vr=await http('GET',c.url+'/rest/v1/vehicles?select=id','',null,sbHeaders(c,t));
+ let vs=JSON.parse(vr.text||'[]');if(!vs.length)return;
+ let r=await http('POST',c.url+'/rest/v1/rpc/sim_pong',JSON.stringify({p_vehicle:vs[0].id}),'application/json',sbHeaders(c,t));
+ $('simStatus').textContent=r.text==='true'?'Pong trimis la '+new Date().toLocaleTimeString('ro-RO'):'Niciun ping în așteptare.';
+ if(r.text==='true')simSend();}
+function simHeartbeat(){if(simTimer){clearInterval(simTimer);simTimer=null;$('simHbBtn').textContent='Pornește heartbeat (30s)';$('simStatus').textContent='Heartbeat oprit.';return;}
+ simSend();simTimer=setInterval(()=>{simPong();},5000);$('simHbBtn').textContent='Oprește heartbeat';$('simStatus').textContent='Heartbeat pornit: răspunde la ping automat.';}
+function simDisconnect(){if(simTimer){clearInterval(simTimer);simTimer=null;$('simHbBtn').textContent='Pornește heartbeat (30s)';}
+ $('simStatus').textContent='Modul deconectat simulat: nu mai trimite nimic. După 15 minute fără mesaj, starea devine roșie.';}
+function dbgLive(t){let el=document.getElementById('debugLive');if(el){el.textContent+=new Date().toLocaleTimeString('ro-RO')+' '+t+'\n\n';} }
+setTheme(db.theme||'');if($('lang'))$('lang').value=LANG;translateDom();try{initMap();}catch(e){}Object.values(db.users||{}).forEach(u=>delete u.password);persist();if(db.session&&user())enter();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body></html>

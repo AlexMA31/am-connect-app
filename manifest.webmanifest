@@ -1,0 +1,25 @@
+{
+  "name": "AM Connect",
+  "short_name": "AM Connect",
+  "description": "Conectivitate pentru mașina ta clasică BMW E/F",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/app/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://bmyfnzzcvzijgjiltfrq.supabase.co/storage/v1/object/public/app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
