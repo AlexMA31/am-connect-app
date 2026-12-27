@@ -454,7 +454,7 @@ async function saveAccount(){try{let u=user(),c=cloud(),tok=await authToken();
  $('accMsg').textContent=r.code<300?'Detalii salvate în cont.':'Eroare la salvare: '+r.text;
 }catch(e){$('accMsg').textContent='Eroare: '+e.message;}}
 function checkAdmin(){let u=user();if(u&&$('accountInfo'))$('accountInfo').textContent=u.email;}
-const APP_VERSION='21.14';
+const APP_VERSION='21.15';
 function loadLog(t){try{console.log(t)}catch(e){}}
 
 
@@ -501,15 +501,13 @@ let _pushRegistered='';
 async function registerPushToken(tok){
  try{
   if(!tok&&window.Android&&Android.getPushToken)tok=Android.getPushToken();
-  if(!tok||tok===_pushRegistered)return;
+  let _pk=tok+'|'+((user()||{}).email||'');if(!tok||_pk===_pushRegistered)return;
   let c=cloud(),t=await authToken();if(!t)return;
-  let ur=await http('GET',c.url+'/auth/v1/user','',null,sbHeaders(c,t));
-  let uid=JSON.parse(ur.text||'{}').id;if(!uid)return;
-  let r=await http('POST',c.url+'/rest/v1/push_tokens?on_conflict=token',
-    JSON.stringify({user_id:uid,token:tok,platform:'android',updated_at:new Date().toISOString()}),
-    'application/json',sbHeaders(c,t)+'\nPrefer: resolution=merge-duplicates');
+  let r=await http('POST',c.url+'/rest/v1/rpc/register_push_token',
+    JSON.stringify({p_token:tok,p_platform:'android'}),
+    'application/json',sbHeaders(c,t));
   loadLog('push_tokens: '+r.code);
-  if(r.code<300)_pushRegistered=tok;
+  if(r.code<300)_pushRegistered=_pk;
  }catch(e){loadLog('push_tokens eroare: '+e.message);}
 }
 window.onPushToken=function(tok){registerPushToken(tok);};
