@@ -116,6 +116,31 @@ body.noCars #mapEmpty{display:block!important}
 <div class="card" id="stateCard"><h2>Starea mașinii</h2><div class="grid"><div class="stat"><span>Viteză</span><b id="speed">0 km/h</b></div><div class="stat"><span>Stare</span><b id="state">Parcată</b></div><div class="stat" id="batStat" style="position:relative;cursor:pointer" onclick="batTip()"><span>Baterie mașină ⓘ</span><b id="bat">—</b><div id="batTooltip" class="hidden" style="position:absolute;bottom:110%;left:0;right:0;background:rgba(20,28,40,.92);color:#fff;border-radius:14px;padding:10px 12px;font-size:12px;z-index:5"></div></div><div class="stat"><span>Încuiere / uși</span><b id="lockState">—</b></div></div></div>
 <div class="card" style="padding:8px"><div class="remote" style="margin:0"><button class="plusOnly" onclick="premiumCmd('Blocat')">🔒<span>Blochează</span></button><button class="plusOnly" onclick="premiumCmd('Deblocat')">🔓<span>Deblochează</span></button><button class="plusOnly" onclick="premiumCmd('Lumini')">💡<span>Lumini</span></button><button class="plusOnly" onclick="premiumCmd('Claxon')">📣<span>Claxon</span></button></div></div>
 <div class="card premiumOnly" style="padding:8px"><div class="remote" style="margin:0"><button onclick="premiumCmd('Joc de lumini')">✨<span>Joc lumini</span></button><button onclick="premiumCmd('Animație deblocare')">🎆<span>Animație</span></button><button onclick="premiumCmd('Ventilație')">🌬<span>Ventilație</span></button><button onclick="premiumCmd('Faruri temporizate')">🔦<span>Faruri</span></button></div></div>
+
+<div class="card plusOnly" id="plusCard"><h2>Funcții Plus</h2>
+<div class="remote" style="margin:0"><button onclick="premiumCmd('windows_close')">🪟<span>Geamuri închide</span></button><button onclick="premiumCmd('windows_open')">🪟<span>Geamuri deschide</span></button><button onclick="premiumCmd('sunroof')">☀️<span>Trapă</span></button><button onclick="premiumCmd('horn_short')">📍<span>Localizare</span></button></div>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setMirrors" style="width:20px;height:20px" onchange="saveSetting('mirrors_fold_on_lock',{enabled:this.checked})"> Oglinzi pliate la încuiere</label>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setAutoClose" style="width:20px;height:20px" onchange="saveSetting('auto_close_on_lock',{enabled:this.checked})"> Închidere geamuri/trapă la încuiere</label></div>
+<div class="card premiumOnly" id="premiumCard2"><h2>Funcții Premium</h2>
+<label>Încălzire scaune</label><div class="row"><select id="seatDur"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select><button onclick="premiumCmd('seat_heating',{duration_min:+document.getElementById('seatDur').value,seat:'driver'})">🔥 Pornește</button></div>
+<label>Ventilație programată</label><div class="row"><input type="time" id="ventTime" value="07:30"><button class="alt" onclick="saveSetting('ventilation_schedule',{time:document.getElementById('ventTime').value,duration_min:15})">Salvează programul</button></div>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setProximity" style="width:20px;height:20px" onchange="saveSetting('proximity_unlock',{enabled:this.checked})"> Descuiere la apropierea telefonului</label>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setValet" style="width:20px;height:20px" onchange="saveValet()"> Mod valet — alertă peste limita de viteză</label>
+<label>Limită valet (km/h)</label><select id="valetSpeed" onchange="saveValet()"><option>50</option><option selected>80</option><option>100</option><option>130</option></select></div>
+<div class="card" id="standardCard"><h2>Trasee, consum și alerte</h2>
+<div class="grid"><div class="stat"><span>Temperatură interior</span><b id="tempIn">—</b></div><div class="stat"><span>Temperatură exterior</span><b id="tempOut">—</b></div></div>
+<p class="muted small" id="tripBox">Istoricul traseelor și statisticile apar aici din datele modulului, după primele curse înregistrate.</p>
+<p class="muted small" id="fuelJournal">Jurnalul de consum se calculează din nivel combustibil + kilometraj, după primele date de la modul.</p>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setMovement" style="width:20px;height:20px" onchange="saveSetting('movement_alert',{enabled:this.checked})"> Alertă mișcare neautorizată / ridicare</label>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setGeofence" style="width:20px;height:20px" onchange="saveGeofence()"> Geofence în jurul poziției curente</label>
+<label>Rază geofence</label><select id="geofenceRadius" onchange="saveGeofence()"><option value="200">200 m</option><option value="500" selected>500 m</option><option value="1000">1 km</option><option value="5000">5 km</option></select>
+<h3 style="margin:16px 0 4px">Date expirare</h3>
+<label>ITP</label><input type="date" id="expItp">
+<label>Asigurare</label><input type="date" id="expIns">
+<label>Rovinietă</label><input type="date" id="expRov">
+<label>Revizie</label><input type="date" id="expSvc">
+<label>Avertizează cu (zile înainte)</label><select id="expLead"><option>7</option><option selected>14</option><option>30</option></select>
+<button onclick="saveExpiries()">Salvează datele de expirare</button><p class="muted small" id="expMsg"></p></div>
 <div class="card" id="errorsCard"><h2>Erori mașină</h2><div id="errorsBody"><p class="muted">✅ Nicio eroare. Mașina este curată.</p></div></div>
 <div class="card"><div class="top"><span class="muted">⛽ Nivel combustibil</span><b style="font-size:24px"><span id="fuel">—</span> <small>% /</small> <span id="range">—</span> <small>km</small></b></div><div style="height:5px;background:var(--border);border-radius:99px;margin-top:12px"><div id="fuelBar" style="height:5px;width:0;background:var(--text);border-radius:99px"></div></div></div>
 <div class="card" id="locationCard"><h2>📍 Locație mașină</h2><p class="muted" id="homeCoords">Ultima poziție cunoscută apare aici după conectarea modulului.</p><button class="alt" onclick="show('commands',document.querySelectorAll('nav button')[1])">Vezi pe hartă</button></div>
@@ -138,7 +163,7 @@ body.noCars #mapEmpty{display:block!important}
 <button onclick="claimWatch()">Leagă ceasul</button><p class="muted small" id="watchMsg"></p></div>
 <div class="card"><h2>Licență</h2><p id="licenseInfo" class="muted">Se verifică…</p></div>
 <div class="card" style="border:1px solid rgba(229,57,53,.55)!important"><button style="background:rgba(229,57,53,.92)!important;color:#fff!important" onclick="logout()">Deconectare</button>
-<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v21.5 web · (Standard)</p></div></section>
+<p class="muted small" id="appFooter" style="text-align:center;margin-top:18px">© AlexM. 2027 · v21.6 web · (Standard)</p></div></section>
 <section id="admin" class="page"><h1>Administrare</h1><div class="card"><h2>Debug</h2><button class="alt" onclick="show('debug',null)">Debug bază de date + Simulator ESP</button><pre id="debugBox" style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:rgba(0,0,0,.06);border-radius:14px;padding:10px;margin-top:14px">debug: aștept verificare…</pre></div>
 </section>
 </main>
@@ -206,16 +231,56 @@ async function register(){try{let j=await sbAuth('register');createLocal();$('au
 async function login(){try{let j=await sbAuth('login');if(j&&j.access_token){localStorage.setItem('sbToken',j.access_token);if(j.refresh_token)localStorage.setItem('sbRefresh',j.refresh_token);}if(j&&j.user&&j.user.email)$('email').value=j.user.email;createLocal();localStorage.setItem('rememberMe',$('rememberMe').checked?'1':'0');if($('rememberMe').checked)localStorage.setItem('rememberEmail',val('email'));else localStorage.removeItem('rememberEmail');if(window.Android&&Android.commitAutofill)Android.commitAutofill();enter();if(j)syncCars();}catch(e){$('authMsg').textContent=e.message;}}
 function createLocal(){let e=val('email').toLowerCase();if(!e||!val('authPass'))throw new Error('Completează email și parolă');if(!db.users[e])db.users[e]={email:e,cars:[],selected:null};db.users[e].cars=(db.users[e].cars||[]).filter(c=>c.vin);if(!db.users[e].cars.find(c=>c.id===db.users[e].selected))db.users[e].selected=db.users[e].cars[0]?.id||null;db.session=e;persist();}
 function defaultCar(){return{id:Date.now()+'',model:'BMW E91 Seria 3 Touring',vin:'',plate:'',fuel:'',range:'',colorName:'Schwarz II',colorHex:'#111111',bodyType:'wagon',modelSource:'manual',colorSource:'manual'};}
-async function premiumCmd(x){let u=user();
- let plusCmds=['Blocat','Deblocat','Lumini','Claxon'];
- let need=plusCmds.includes(x)?2:3;
+const CMD_CATALOG=[{"can_frame": null, "id": "trip_history", "label_en": "Trip history & statistics", "label_ro": "Istoric trasee și statistici", "params": {}, "safety": {}, "tier": "standard", "type": "info"}, {"can_frame": null, "id": "fuel_journal", "label_en": "Fuel journal", "label_ro": "Jurnal consum", "params": {}, "safety": {}, "tier": "standard", "type": "info"}, {"can_frame": null, "id": "expiry_reminders", "label_en": "Expiry reminders", "label_ro": "Avertizări ITP / asigurare / rovinietă / revizie", "params": {"lead_days": 14}, "safety": {}, "tier": "standard", "type": "setting"}, {"can_frame": null, "id": "geofence", "label_en": "Geofence", "label_ro": "Geofence", "params": {"radius_m": 500}, "safety": {}, "tier": "standard", "type": "setting"}, {"can_frame": null, "id": "movement_alert", "label_en": "Unauthorized movement alert", "label_ro": "Alertă mișcare neautorizată", "params": {"enabled": true}, "safety": {}, "tier": "standard", "type": "setting"}, {"can_frame": null, "id": "temperatures", "label_en": "Interior / exterior temperature", "label_ro": "Temperatură interior / exterior", "params": {"temp_in": null, "temp_out": null}, "safety": {}, "tier": "standard", "type": "info"}, {"can_frame": null, "id": "lock", "label_en": "Lock", "label_ro": "Blochează", "params": {}, "safety": {"emergency_below_red": true}, "tier": "plus", "type": "command"}, {"can_frame": null, "id": "unlock", "label_en": "Unlock", "label_ro": "Deblochează", "params": {}, "safety": {"emergency_below_red": true}, "tier": "plus", "type": "command"}, {"aliases": ["horn"], "can_frame": null, "id": "horn_short", "label_en": "Short horn (locate)", "label_ro": "Claxon scurt (localizare)", "params": {"duration_ms": 300}, "safety": {"emergency_below_red": true, "max_duration_ms": 1000}, "tier": "plus", "type": "command"}, {"can_frame": null, "id": "lights", "label_en": "Lights", "label_ro": "Lumini", "params": {}, "safety": {"min_battery_v": 12.2}, "tier": "plus", "type": "command"}, {"can_frame": null, "id": "windows_close", "label_en": "Close windows", "label_ro": "Închide geamurile", "params": {}, "safety": {"min_battery_v": 12.2}, "tier": "plus", "type": "command"}, {"can_frame": null, "id": "windows_open", "label_en": "Open windows", "label_ro": "Deschide geamurile", "params": {}, "safety": {"min_battery_v": 12.2}, "tier": "plus", "type": "command"}, {"can_frame": null, "id": "sunroof", "label_en": "Sunroof", "label_ro": "Trapă", "params": {"action": "toggle"}, "safety": {"min_battery_v": 12.2}, "tier": "plus", "type": "command"}, {"can_frame": null, "id": "mirrors_fold_on_lock", "label_en": "Fold mirrors on lock", "label_ro": "Oglinzi pliate la încuiere", "params": {"enabled": false}, "safety": {}, "tier": "plus", "type": "setting"}, {"can_frame": null, "id": "auto_close_on_lock", "label_en": "Auto-close windows/sunroof on lock", "label_ro": "Închidere geamuri/trapă la încuiere", "params": {"enabled": false}, "safety": {}, "tier": "plus", "type": "setting"}, {"can_frame": null, "id": "light_show", "label_en": "Light show", "label_ro": "Joc de lumini", "params": {"duration_s": 30}, "safety": {"max_duration_s": 60, "min_battery_v": 12.4, "parked_only": true}, "tier": "premium", "type": "command"}, {"can_frame": null, "id": "welcome_show", "label_en": "Unlock animation", "label_ro": "Animație la deblocare", "params": {"duration_s": 5}, "safety": {"min_battery_v": 12.4, "parked_only": true}, "tier": "premium", "type": "command"}, {"can_frame": null, "id": "ventilation", "label_en": "Ventilation", "label_ro": "Ventilație", "params": {"duration_min": 15}, "safety": {"max_duration_min": 30, "min_battery_v": 12.4}, "tier": "premium", "type": "command"}, {"can_frame": null, "id": "ventilation_schedule", "label_en": "Scheduled ventilation", "label_ro": "Ventilație programată", "params": {"duration_min": 15, "time": "07:30"}, "safety": {"max_duration_min": 30, "min_battery_v": 12.4}, "tier": "premium", "type": "schedule"}, {"can_frame": null, "id": "timed_lights", "label_en": "Timed headlights", "label_ro": "Faruri temporizate", "params": {"duration_min": 2}, "safety": {"max_duration_min": 5, "min_battery_v": 12.4, "parked_only": true}, "tier": "premium", "type": "command"}, {"can_frame": null, "id": "seat_heating", "label_en": "Seat heating", "label_ro": "Încălzire scaune", "params": {"duration_min": 10, "seat": "driver"}, "safety": {"auto_off": true, "max_duration_min": 15, "min_battery_v": 12.4, "note": "JBBF/SZM + cadru trezire; de verificat acceptul fără borna 15 reală"}, "tier": "premium", "type": "command"}, {"can_frame": null, "id": "proximity_unlock", "label_en": "Proximity unlock (phone)", "label_ro": "Descuiere la apropierea telefonului", "params": {"enabled": false}, "safety": {"note": "BLE, modul final; NU pornire motor (EWS rămâne)"}, "tier": "premium", "type": "setting"}, {"can_frame": null, "id": "valet_mode", "label_en": "Valet mode (speed limit)", "label_ro": "Mod valet (limită viteză)", "params": {"enabled": false, "speed_limit_kmh": 80}, "safety": {"alert_on_exceed": true}, "tier": "premium", "type": "setting"}, {"can_frame": null, "id": "webasto", "label_en": "Factory Webasto", "label_ro": "Webasto din fabrică", "params": {"duration_min": 20}, "safety": {"max_duration_min": 30, "min_battery_v": 12.4}, "tier": "premium", "type": "command"}];
+
+function cmdDef(id){return CMD_CATALOG.find(f=>f.id===id||(f.aliases||[]).includes(id));}
+async function saveSetting(key,val){let c=cloud(),t=await authToken();let body={};body[key]=val;
+ let r=await http('POST',c.url+'/rest/v1/rpc/save_vehicle_settings',JSON.stringify({p_vehicle:car().id,p_settings:body}),'application/json',sbHeaders(c,t));
+ showToast(r.code<300?'Setare salvată':'Refuzat de server: '+((JSON.parse(r.text||'{}').message)||r.text));}
+function saveValet(){saveSetting('valet_mode',{enabled:document.getElementById('setValet').checked,speed_limit_kmh:+document.getElementById('valetSpeed').value});}
+function saveGeofence(){saveSetting('geofence',{enabled:document.getElementById('setGeofence').checked,radius_m:+document.getElementById('geofenceRadius').value,lat:(window.last&&last.lat)||null,lon:(window.last&&last.lon)||null});}
+async function saveExpiries(){let c=cloud(),t=await authToken();let v=id=>document.getElementById(id).value||null;
+ let row={vehicle_id:car().id,itp_date:v('expItp'),insurance_date:v('expIns'),rovinieta_date:v('expRov'),service_date:v('expSvc'),lead_days:+document.getElementById('expLead').value};
+ let r=await http('POST',c.url+'/rest/v1/vehicle_expiries?on_conflict=vehicle_id',JSON.stringify(row),'application/json',sbHeaders(c,t)+'\nPrefer: resolution=merge-duplicates\n');
+ document.getElementById('expMsg').textContent=r.code<300?'Salvat. Te avertizăm înainte de expirare.':'Eroare: '+r.text;}
+async function loadVehicleExtras(){try{let c=cloud(),t=localStorage.getItem('sbToken');if(!t||!car())return;
+ let r=await http('POST',c.url+'/rest/v1/rpc/get_vehicle_settings',JSON.stringify({p_vehicle:car().id}),'application/json',sbHeaders(c,t));
+ let s=JSON.parse(r.text||'{}')||{};
+ let set=(id,on)=>{let e=document.getElementById(id);if(e)e.checked=!!on;};
+ set('setMirrors',s.mirrors_fold_on_lock&&s.mirrors_fold_on_lock.enabled);
+ set('setAutoClose',s.auto_close_on_lock&&s.auto_close_on_lock.enabled);
+ set('setProximity',s.proximity_unlock&&s.proximity_unlock.enabled);
+ set('setMovement',!s.movement_alert||s.movement_alert.enabled!==false);
+ set('setValet',s.valet_mode&&s.valet_mode.enabled);
+ if(s.valet_mode&&s.valet_mode.speed_limit_kmh)document.getElementById('valetSpeed').value=String(s.valet_mode.speed_limit_kmh);
+ set('setGeofence',s.geofence&&s.geofence.enabled);
+ if(s.geofence&&s.geofence.radius_m)document.getElementById('geofenceRadius').value=String(s.geofence.radius_m);
+ if(s.ventilation_schedule&&s.ventilation_schedule.time)document.getElementById('ventTime').value=s.ventilation_schedule.time;
+ let er=await http('GET',c.url+'/rest/v1/vehicle_expiries?select=*&vehicle_id=eq.'+car().id,'',null,sbHeaders(c,t));
+ let rows=JSON.parse(er.text||'[]');if(rows.length){let e=rows[0];
+  document.getElementById('expItp').value=e.itp_date||'';document.getElementById('expIns').value=e.insurance_date||'';
+  document.getElementById('expRov').value=e.rovinieta_date||'';document.getElementById('expSvc').value=e.service_date||'';
+  document.getElementById('expLead').value=String(e.lead_days||14);}
+ let tr2=await http('GET',c.url+'/rest/v1/telemetry?select=payload,recorded_at&vehicle_id=eq.'+car().id+'&order=recorded_at.desc&limit=200','',null,sbHeaders(c,t));
+ let trows=JSON.parse(tr2.text||'[]');
+ if(Array.isArray(trows)&&trows.length){let p=trows[0].payload||{};
+  document.getElementById('tempIn').textContent=p.temp_in!=null?p.temp_in+' °C':'—';
+  document.getElementById('tempOut').textContent=p.temp_out!=null?p.temp_out+' °C':'—';
+  let odos=trows.map(x=>x.payload&&x.payload.odometer_km).filter(x=>x!=null);
+  if(odos.length>1){let km=Math.max.apply(null,odos)-Math.min.apply(null,odos);
+   document.getElementById('tripBox').textContent='Ultimele '+trows.length+' mesaje de la modul · '+km.toLocaleString('ro-RO')+' km parcurși în perioada înregistrată. Detaliile pe curse apar după primele trasee complete.';
+   let fuels=trows.map(x=>x.payload&&x.payload.fuel_percent).filter(x=>x!=null);
+   if(fuels.length>1&&km>0)document.getElementById('fuelJournal').textContent='Consum estimat din date: nivel '+fuels[fuels.length-1]+'% → '+fuels[0]+'% pe '+km.toLocaleString('ro-RO')+' km.';}}
+ }catch(e){}}
+async function premiumCmd(x,params){let u=user();
+ let _def=cmdDef(x);let need=_def?({standard:1,plus:2,premium:3})[_def.tier]:((['Blocat','Deblocat','Lumini','Claxon'].includes(x))?2:3);
  let level=u&&u.plan==='premium'?3:u&&u.plan==='plus'?2:1;
  if(level<need){showToast('Funcție '+(need===3?'Premium':'Plus')+' — ai nevoie de abonamentul '+(need===3?'Premium':'Plus'));return;}
- let map={'Blocat':'lock','Deblocat':'unlock','Lumini':'lights','Claxon':'horn',
+ let map={'Blocat':'lock','Deblocat':'unlock','Lumini':'lights','Claxon':'horn_short',
   'Joc de lumini':'light_show','Animație deblocare':'welcome_show','Ventilație':'ventilation','Faruri temporizate':'timed_lights'};
  let c=cloud(),t=await authToken();
  let r=await http('POST',c.url+'/rest/v1/rpc/request_command',
-  JSON.stringify({p_vehicle:car().id,p_command:map[x]||x}),'application/json',sbHeaders(c,t));
+  JSON.stringify({p_vehicle:car().id,p_command:map[x]||x,p_params:params||{}}),'application/json',sbHeaders(c,t));
  if(r.code<300){let cmdId=JSON.parse(r.text);showToast('Comandă trimisă, aștept răspunsul mașinii…');
   let done=false;let progTimer=setTimeout(()=>{try{Android.notifyProgress(car().model,'Se execută: '+x+' — aștept răspunsul mașinii…');}catch(e){}},2500);
   for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,1500));
@@ -224,9 +289,9 @@ async function premiumCmd(x){let u=user();
    if(cj.length&&cj[0].status==='done'){done=true;break;}
    if(cj.length&&cj[0].status==='failed')break;}
   clearTimeout(progTimer);try{Android.cancelProgress();}catch(e){}await fetchModuleData(false);
-  showToast(done?'Mașina a confirmat: '+x:'Mașina nu a răspuns încă. Starea se actualizează la următorul mesaj.');}
+  showToast(done?'Mașina a confirmat: '+(_def?_def.label_ro:x):'Mașina nu a răspuns încă. Starea se actualizează la următorul mesaj.');}
  else{let m='';try{m=JSON.parse(r.text).message||r.text;}catch(e){m=r.text;}showToast('Refuzat de server: '+m);loadLog('request_command '+r.code+' '+r.text);}}
-async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v21.5 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
+async function checkPlan(){try{let c=cloud(),u=user();if(!u)return;loadLog('Interoghez abonament masina (vehicle_plan)…');let _car=car();let r=_car?await http('POST',c.url+'/rest/v1/rpc/vehicle_plan',JSON.stringify({p_vehicle:_car.id}),'application/json',sbHeaders(c,localStorage.getItem('sbToken'))):await http('POST',c.url+'/rest/v1/rpc/user_plan',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.plan=JSON.parse(r.text)||'standard';try{let lr=await http('POST',c.url+'/rest/v1/rpc/user_license',JSON.stringify({p_email:u.email}),'application/json',sbHeaders(c,null));u.license=JSON.parse(lr.text);if(u.license==='expired')setConn('Licență expirată','red');}catch(e){}loadLog('Răspuns abonament: '+r.code+' '+r.text);persist();let f=document.getElementById('appFooter');if(f)f.textContent='© AlexM. 2027 · v21.6 web · ('+(u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard')+')';document.body.classList.toggle('isPremium',u.plan==='premium');document.body.classList.toggle('isPlus',u.plan==='plus');let ub=document.getElementById('upgradeBtnHome');if(ub)ub.style.display=u.plan==='premium'?'none':'';loadVehicleExtras();let pb=document.getElementById('planBadge');if(pb)pb.textContent=u.plan==='premium'?'Premium':u.plan==='plus'?'Plus':'Standard';}catch(e){}}
 
 async function authToken(){let c=cloud(),t=localStorage.getItem('sbToken');
  let test=await http('GET',c.url+'/rest/v1/vehicles?select=id&limit=1','',null,sbHeaders(c,t));
@@ -376,7 +441,7 @@ async function registerPushToken(tok){
 window.onPushToken=function(tok){registerPushToken(tok);};
 
 
-// --- Validare email deep link (v21.5) ---
+// --- Validare email deep link (v21.6) ---
 function authHashParams(s){let p={};(s||'').replace(/^#/, '').split('&').forEach(kv=>{let i=kv.indexOf('=');if(i>0)p[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1));});return p;}
 function showAuthSuccess(msg,buttons){let d=document.getElementById('authSuccess');if(!d){d=document.createElement('div');d.id='authSuccess';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,10,20,.72);backdrop-filter:blur(8px)';document.body.appendChild(d);}
  d.innerHTML='<div style="max-width:340px;margin:20px;padding:28px;border-radius:24px;background:rgba(20,30,50,.92);color:#fff;text-align:center;border:1px solid rgba(255,255,255,.18)"><div style="font-size:44px">✅</div><h2 style="margin:10px 0">Cont validat cu succes</h2><p style="opacity:.85">'+msg+'</p><div id="authSuccessBtns" style="display:flex;flex-direction:column;gap:10px;margin-top:18px"></div></div>';
